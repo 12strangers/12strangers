@@ -35,6 +35,10 @@ for (const folder of kind ? [kind] : ['unit', 'e2e']) {
   const concurrency =
     folder === 'e2e' ? Math.max(1, Math.min(4, Math.floor(availableParallelism() / 4))) : availableParallelism();
   const options = [`--test-concurrency=${concurrency}`, ...(shard ? [shard.replace('--shard', '--test-shard')] : [])];
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    for (const reporter of ['spec', './scripts/failed-tests.mjs'])
+      options.push(`--test-reporter=${reporter}`, '--test-reporter-destination=stdout');
+  }
   // Some unit tests ask for a browser that is not there, and Playwright leaves two empty folders each time.
   const place = folder === 'unit' ? mkdtempSync(join(tmpdir(), '12strangers-')) : undefined;
   const env = place ? { ...process.env, TEMP: place, TMP: place, TMPDIR: place } : process.env;

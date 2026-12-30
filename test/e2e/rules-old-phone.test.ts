@@ -1,6 +1,7 @@
 /** The Old Phone has a slow processor and 1.6 Mbit/s. A megabyte takes it about five seconds. */
 
 import assert from 'node:assert/strict';
+import { availableParallelism } from 'node:os';
 import { describe, it } from 'node:test';
 import { page, type Reply, visit } from '../helpers/site.ts';
 
@@ -28,7 +29,8 @@ const OPEN_TIMES = `document.getElementById('ask').onclick = (event) => {
   event.currentTarget.setAttribute('aria-expanded', String(!times.hidden));
 };`;
 
-describe('The Old Phone', { concurrency: 4 }, () => {
+// Several slow phones at once are too much for a small computer, and then they rightly say nothing.
+describe('The Old Phone', { concurrency: availableParallelism() < 8 ? 1 : 4 }, () => {
   // The slowest page goes first, so that the others do not wait for it at the end.
   it('does not call a game slow because no word appears', async () => {
     const result = await visit(['old-phone'], {

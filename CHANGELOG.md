@@ -6,6 +6,10 @@ The ids of rules and strangers, the options, the exit codes and the shape of `re
 
 ## [Unreleased]
 
+### Fixed
+
+- The GitHub Action could leave out the job summary on systems that keep the time of a file in whole seconds.
+
 ## [0.1.0] - 2026-12-30
 
 The first version.

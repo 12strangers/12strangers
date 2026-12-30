@@ -29,6 +29,7 @@ if [ "${#addresses[@]}" -eq 0 ]; then
 fi
 
 # Everything in the report folder that is older than this file is from another run.
+# Some systems only know the second, so a summary with the same time is from this run.
 start="$(mktemp)"
 
 code=0
@@ -43,7 +44,7 @@ if [ -n "${GITHUB_OUTPUT:-}" ]; then
   # A folder name with a line break could smuggle in a second output.
   printf 'report=%s\nresult=%s\n' "$(printf '%s' "$out" | tr -d '\r\n')" "$result" >>"$GITHUB_OUTPUT"
 fi
-if [ "${INPUT_SUMMARY:-true}" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ "$out/summary.md" -nt "$start" ]; then
+if [ "${INPUT_SUMMARY:-true}" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -f "$out/summary.md" ] && [ ! "$out/summary.md" -ot "$start" ]; then
   cat "$out/summary.md" >>"$GITHUB_STEP_SUMMARY"
 fi
 rm -f "$start"

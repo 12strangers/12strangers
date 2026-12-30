@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # These types belong to the oldest Node.js that we support, not to the newest one.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       # Tools that only developers use come together. playwright-core comes alone,
       # because everybody who runs the tool gets it.

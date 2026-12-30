@@ -214,6 +214,18 @@ export async function visit(
   routes: Record<string, Route>,
   options: Omit<RunOptions, 'urls' | 'only'> = {},
 ): Promise<Result> {
+  let result = await visitOnce(only, routes, options);
+  // The Old Phone says when the computer has no time for it. Then it gets another chance, as people are told.
+  for (let more = 2; more > 0 && result.summary.includes('this computer was too busy'); more--)
+    result = await visitOnce(only, routes, options);
+  return result;
+}
+
+async function visitOnce(
+  only: string[],
+  routes: Record<string, Route>,
+  options: Omit<RunOptions, 'urls' | 'only'>,
+): Promise<Result> {
   const scratch = fileURLToPath(new URL('../.tmp/', import.meta.url));
   mkdirSync(scratch, { recursive: true });
   const shotsDir = mkdtempSync(join(scratch, 'shots-'));

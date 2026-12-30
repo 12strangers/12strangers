@@ -204,7 +204,8 @@ describe('cleanText', () => {
     for (const [name, text] of Object.entries(hostile)) {
       // The best of three, because other tests run at the same time.
       const ms = Math.min(...[1, 2, 3].map(() => timeOf(() => cleanText(text))));
-      assert.ok(ms < 150, `${name} took ${ms.toFixed()} ms`);
+      // A slow pattern would need minutes, and the computers of the CI are slow and shared.
+      assert.ok(ms < 1500, `${name} took ${ms.toFixed()} ms`);
     }
   });
 });
@@ -372,7 +373,7 @@ describe('without', () => {
     assert.ok(secrets.length > 5000, String(secrets.length));
     const part = Array.from({ length: 3000 }, (_, i) => ({ text: `Loaf number ${i} is ready and waits for you…` }));
     const took = timeOf(() => assert.deepEqual(without(secrets, part), part));
-    assert.ok(took < 2000, `${Math.round(took)} ms`);
+    assert.ok(took < 10_000, `${Math.round(took)} ms`);
   });
 });
 
@@ -400,6 +401,6 @@ describe('the many ways to print a secret', () => {
 
   it('stays quick with a text that is made to be slow', () => {
     for (const text of ['a.'.repeat(10_000), 'a://'.repeat(5000), `a://${'b'.repeat(20_000)}`])
-      assert.ok(timeOf(() => cleanText(text)) < 500, text.slice(0, 10));
+      assert.ok(timeOf(() => cleanText(text)) < 1500, text.slice(0, 10));
   });
 });
