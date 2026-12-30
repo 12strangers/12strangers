@@ -69,6 +69,18 @@ async function tryFields(values: Values): Promise<FieldReport[]> {
     (source) => new RegExp(source, 'u'),
   ) as [RegExp, RegExp, RegExp, RegExp, RegExp];
 
+  /** Without spaces and punctuation, which a field may tidy up. Letters of every script count. */
+  const lettersOf = (text: string): string => kit.norm(text).replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+
+  /** An apostrophe and an accent are part of a name. Another kind of apostrophe is still the same name. */
+  const nameIn = (text: string): string =>
+    text
+      .normalize('NFC')
+      .replace(/[’‘`´]/g, "'")
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+
   /** `firstName`, `first_name` and `first-name` are all "first name". */
   const readable = (text: string): string =>
     kit.norm(text.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2').replace(/[_-]+/g, ' '));
@@ -130,7 +142,8 @@ async function tryFields(values: Values): Promise<FieldReport[]> {
     const long = el.maxLength > 0 && value.length > el.maxLength;
     const short = el.minLength > 0 && value.length < el.minLength;
     const flagged = el.getAttribute('aria-invalid') === 'true';
-    const changed = el.value !== value && kit.norm(el.value).replace(/\W/g, '') !== kit.norm(value).replace(/\W/g, '');
+    const same = /[\d@]/.test(value) ? lettersOf : nameIn;
+    const changed = same(el.value) !== same(value);
     const described = (el.getAttribute('aria-errormessage') ?? el.getAttribute('aria-describedby') ?? '')
       .split(/\s+/)
       .map((id) => (id ? (document.getElementById(id)?.textContent ?? '') : ''))
@@ -207,11 +220,20 @@ async function tryFields(values: Values): Promise<FieldReport[]> {
     )
     .slice(0, 30)
     .map((el) => ({ el, kind: el.type === 'password' ? undefined : kindOf(el) }));
+  const headings = kit.all('h1, h2, h3, h4, h5, h6, legend');
+  /** Many pages have fields without a form around them. Then it counts whether they stand under the same heading. */
+  const areTogether = (a: HTMLInputElement, b: HTMLInputElement): boolean => {
+    if (a.form || b.form) return a.form === b.form;
+    const isBetween = (el: Element): boolean =>
+      (a.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !==
+      (b.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return !headings.some(isBetween);
+  };
   const reports: FieldReport[] = [];
   for (const { el, kind: guess } of fields) {
     // A form that also asks how to reach somebody wants the name of a person.
     const asksForPerson = fields.some(
-      (other) => other.el.form === el.form && /^(name|email|phone)$/.test(other.kind ?? ''),
+      (other) => areTogether(other.el, el) && /^(name|email|phone)$/.test(other.kind ?? ''),
     );
     const kind = guess === 'whose' && asksForPerson ? 'name' : guess;
     if (!kind && el.type !== 'password') continue;
@@ -252,6 +274,9 @@ async function photograph(visit: Visit, { selector, name }: TargetRef, value: st
   const shot = mark && (await visit.takeShot('refused', caption, [{ ...mark, label: name }]));
   return shot ? [{ kind: 'shot', caption, shot }] : [];
 }
+
+/** The message for a value that the field replaced with another one, and not with nothing. */
+const isRewritten = (message: string): boolean => /^It turned into "[^"]/.test(message);
 
 export const realName: StrangerDefinition = {
   id: 'real-name',
@@ -344,7 +369,10 @@ export const realName: StrangerDefinition = {
       findings.push({
         rule: words[kind].rule,
         // A single exotic case is worth fixing, but it does not lock most people out.
-        ...(kind === 'name' && values.length < 2 ? { severity: 'friction' as const } : {}),
+        // Neither does a form that takes the name and changes it.
+        ...(kind === 'name' && (values.length < 2 || first.refused.every(({ message }) => isRewritten(message)))
+          ? { severity: 'friction' as const }
+          : {}),
         title: `The form says ${listOf(values.map(inQuotes))} ${values.length === 1 ? 'is' : 'are'} not ${
           values.length === 1
             ? words[kind].what

@@ -144,7 +144,13 @@ export const oldPhone: StrangerDefinition = {
     const exhibits: Exhibit[] = blank ? compare('After 5 seconds', normal, { ...visit, shot: blank }) : [];
     // A game without a single word is not slow because no word appears.
     const hasText = visit.usualFirstText !== undefined;
-    const isLate = hasText && (first === undefined || first > 7000);
+    // A photo can fill the first screen of a phone, with all of the text further down.
+    const isBelow =
+      first === undefined &&
+      visit.arrival.words >= normal.first.arrival.words / 2 &&
+      number(await visit.page.evaluate(lettersOnScreen)) < 20;
+    if (isBelow) visit.doubt = 'the first screen on their phone has no text, so we cannot say when it was ready.';
+    const isLate = hasText && !isBelow && (first === undefined || first > 7000);
     const early = downloads.filter((file) => file.arrivedAt !== undefined && file.arrivedAt <= (first ?? 0));
     const tap = visit.notes['tap'] as EarlyTap | undefined;
     const isDeaf = tap !== undefined && (tap.deafFor === undefined || tap.deafFor > 1500);
@@ -207,6 +213,19 @@ const megabytes = (bytes: number): string => `${(bytes / MB).toFixed(1)} MB`;
 const sizeOf = (files: Download[]): number => files.reduce((sum, file) => sum + file.bytes, 0);
 /** How long their connection is busy with so many bytes, even in the best case. */
 const secondsFor = (bytes: number): number => bytes / NETWORK.downloadThroughput;
+
+/** Runs in the page: how much text is there before anybody scrolls? */
+function lettersOnScreen(): number {
+  const kit = window.__12strangers;
+  scrollTo({ top: 0, behavior: 'instant' });
+  return kit
+    .lines()
+    .filter(({ at }) => {
+      const box = kit.find(at)?.getBoundingClientRect();
+      return box !== undefined && box.bottom > 0 && box.top < innerHeight;
+    })
+    .reduce((sum, { text }) => sum + text.length, 0);
+}
 
 /** Runs in the page: pictures that wait until somebody scrolls down to them. Only our own scan did that. */
 function picturesFurtherDown(): string[] {

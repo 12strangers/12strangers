@@ -21,11 +21,18 @@ writeFileSync(
   join(ROOM, 'action/src/cli/main.ts'),
   `import { mkdirSync, writeFileSync } from 'node:fs';
 writeFileSync('called.json', JSON.stringify(process.argv.slice(2)));
-const { FAKE_CODE = '0', FAKE_SUMMARY, INPUT_OUT = '12strangers-report' } = process.env;
+const { FAKE_CODE = '0', FAKE_SUMMARY, FAKE_REPORT = 'yes', INPUT_OUT = '12strangers-report' } = process.env;
 if (FAKE_SUMMARY) {
   mkdirSync(INPUT_OUT, { recursive: true });
   writeFileSync(INPUT_OUT + '/summary.md', FAKE_SUMMARY);
 }
+if (FAKE_REPORT === 'yes')
+  try {
+    mkdirSync(INPUT_OUT, { recursive: true });
+    writeFileSync(INPUT_OUT + '/report.json', '{}');
+  } catch {
+    // Windows has no folders with a line break in their name.
+  }
 process.exit(Number(FAKE_CODE));
 `,
 );
@@ -94,6 +101,18 @@ describe('the GitHub action', { skip }, () => {
     }
   });
 
+  it('names no report when this run did not write one', () => {
+    const old = (folder: string): void => {
+      mkdirSync(join(folder, 'report'));
+      writeFileSync(join(folder, 'report/report.json'), '{}');
+      const yesterday = Date.now() / 1000 - 86_400;
+      utimesSync(join(folder, 'report/report.json'), yesterday, yesterday);
+    };
+    const env = { INPUT_URL: './missing', INPUT_OUT: 'report', FAKE_CODE: '2', FAKE_REPORT: 'no' };
+    assert.equal(step(env, old).output, 'report=\nresult=untested\n');
+    assert.equal(step(env).output, 'report=\nresult=untested\n');
+  });
+
   it('asks for an address', () => {
     const { status, stdout } = step({ INPUT_URL: ' \n\n' });
     assert.deepEqual([status, stdout], [2, '::error::Set the input url to at least one address or folder.\n']);
@@ -101,7 +120,7 @@ describe('the GitHub action', { skip }, () => {
 
   it('cannot be given a second output by the name of a folder', () => {
     const { output } = step({ INPUT_URL: 'dist', INPUT_OUT: 'report\r\nresult=fine', FAKE_CODE: '1' });
-    assert.equal(output, 'report=reportresult=fine\nresult=findings\n');
+    assert.match(output, /^report=(reportresult=fine)?\nresult=findings\n$/);
   });
 
   it('shows the summary of this run, and never an old one', () => {

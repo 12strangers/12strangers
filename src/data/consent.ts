@@ -285,7 +285,11 @@ export const PLAIN_YES = [
 
 /** With one of these a yes is a no: "Accept necessary cookies". But not "Accept non-essential cookies". */
 export const NECESSARY =
-  '(?<!non[- ]|nicht |nicht-)(necessary|essential|required|notwendig|erforderlich|essenziell|essentiell|nécessaire|necesari|necessari|necessári|noodzakelijk|niezbędn|nezbytn|nevyhnutn|szükséges|necesare|nödvändig|nødvendig|välttämättöm|απαραίτητ|gerekli|zorunlu|необходим|необхідн|ضروري|הכרחי|必要|必须|필수|diperlukan|cần thiết|จำเป็น)';
+  '(?<!non[- ]?|un|in|no |nicht[- ]|niet[- ]|não |ikke |inte |nie |не |非|不)(necessary|essential|required|notwendig|erforderlich|essenziell|essentiell|nécessaire|necesari|necessari|necessári|noodzakelijk|niezbędn|nezbytn|nevyhnutn|szükséges|necesare|nödvändig|nødvendig|välttämättöm|απαραίτητ|gerekli|zorunlu|необходим|необхідн|ضروري|הכרחי|必要|必须|필수|diperlukan|cần thiết|จำเป็น)';
+
+/** "Accept necessary and optional cookies" is a yes, although the word for necessary is in it. */
+export const MORE_THAN_NECESSARY =
+  '(?<!no |non |not |without |keine |ohne |sans |sin |sem |senza |zonder |bez )(optional|opcional|optionn|facultati|opzional|optione|valgfri|valfri|opcjonaln|voliteln|marketing|statisti|analyti|analíti|analisi|werbung|advertis|publicit|personali[sz]|необязательн|任意|オプション|可选|可選|선택)';
 
 export const ACCEPT = [
   'accept',

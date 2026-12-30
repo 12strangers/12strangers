@@ -168,6 +168,32 @@ describe('waitForServer', () => {
     }
   });
 
+  it('goes on when only some of the addresses answer', async () => {
+    const server = createServer((_, answer) => answer.end('ready'));
+    await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
+    const { port } = server.address() as AddressInfo;
+    try {
+      await waitForServer(['http://127.0.0.1:1/', `http://127.0.0.1:${port}/`], 0.3);
+    } finally {
+      server.closeAllConnections();
+      server.close();
+    }
+  });
+
+  it('does not wait longer than it was told for a server that is slow to answer', async () => {
+    const server = createServer(() => undefined);
+    await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
+    const { port } = server.address() as AddressInfo;
+    const started = Date.now();
+    try {
+      await assert.rejects(waitForServer([`http://127.0.0.1:${port}/`], 0.5), NobodyThere);
+      assert.ok(Date.now() - started < 3000, `It took ${Date.now() - started} ms.`);
+    } finally {
+      server.closeAllConnections();
+      server.close();
+    }
+  });
+
   it('gives up and says where nobody was', async () => {
     // Nothing listens on port 1.
     await assert.rejects(

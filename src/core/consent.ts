@@ -13,6 +13,7 @@ import {
   GLUE,
   GOODS,
   KNOWN_BANNERS,
+  MORE_THAN_NECESSARY,
   NECESSARY,
   PLAIN_NO,
   PLAIN_YES,
@@ -51,6 +52,7 @@ interface Words {
   glue: string[];
   close: string;
   necessary: string;
+  more: string;
   topic: string;
   cookies: string;
   cookie: string;
@@ -73,6 +75,7 @@ const WORDS: Words = {
   glue: GLUE,
   close: CLOSE,
   necessary: NECESSARY,
+  more: MORE_THAN_NECESSARY,
   topic: TOPIC,
   cookies: COOKIES,
   cookie: COOKIE,
@@ -107,6 +110,7 @@ function look(words: Words): Found | undefined {
   const topic = new RegExp(words.topic, 'iu');
   const cookies = new RegExp(words.cookies, 'iu');
   const necessary = new RegExp(words.necessary, 'iu');
+  const more = new RegExp(words.more, 'iu');
   const policy = new RegExp(words.policy, 'giu');
   const BUTTONS = 'button, a, [role="button"], input[type="button"], input[type="submit"], [tabindex="0"]';
 
@@ -169,7 +173,7 @@ function look(words: Words): Found | undefined {
   const isAccept = matcher(words.accept, words.yes);
   // "Accept necessary cookies" is a no.
   const isReject = (el: Element, isSure: boolean): boolean =>
-    saysNo(el, isSure) || (isAccept(el, isSure) && necessary.test(kit.nameOf(el)));
+    saysNo(el, isSure) || (isAccept(el, isSure) && necessary.test(kit.nameOf(el)) && !more.test(kit.nameOf(el)));
   const isSettings = matcher(words.settings);
   const close = new RegExp(words.close, 'i');
   /** A link leads to more text, and a cross closes the box. Every other button is something to choose. */

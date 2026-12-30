@@ -230,6 +230,14 @@ describe('problemWith', () => {
       ...['https://bakery.example/blog/2026', 'https://bakery.example/assignments'],
     ])
       assert.equal(sentTo(other), undefined, other);
+    // Some apps keep the page behind the hash. Any other hash is only a place on the page.
+    assert.match(
+      sentTo('https://bakery.example/#/login?next=1', 'https://bakery.example/#/orders') ?? '',
+      /^The page sends everybody to its login/,
+    );
+    assert.match(sentTo('https://bakery.example/#!/sign-in', 'https://bakery.example/') ?? '', /to its login/);
+    assert.equal(sentTo('https://bakery.example/#/login', 'https://bakery.example/#/login'), undefined);
+    assert.equal(sentTo('https://bakery.example/orders#login', 'https://bakery.example/orders'), undefined);
     // Somebody who asks for the login gets the login.
     assert.equal(sentTo('https://bakery.example/de/login', 'https://bakery.example/login'), undefined);
   });

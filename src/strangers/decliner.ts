@@ -1,10 +1,11 @@
 import { type Banner, findBanner, pressInBanner } from '../core/consent.ts';
 import { CannotTell } from '../core/judge.ts';
+import { expectedLines } from '../core/normal.ts';
 import { cleanText } from '../core/redact.ts';
 import { listOf, quote } from '../core/sentences.ts';
 import type { Exhibit, FindingInput, RequestRecord, StrangerDefinition } from '../core/types.ts';
 import { sleep } from '../core/visit.ts';
-import { norm } from '../core/words.ts';
+import { lossOf, norm } from '../core/words.ts';
 import { TOPIC } from '../data/consent.ts';
 import { type TrackerKind, trackerFor } from '../data/trackers.ts';
 
@@ -197,8 +198,11 @@ export const decliner: StrangerDefinition = {
     // "This video needs your consent" is the honest answer to a no, and then it is fine that something is missing.
     const yours = new Set(normal.first.arrival.lines.map((line) => norm(line.text)));
     const topic = new RegExp(TOPIC, 'iu');
-    if (!left && visit.arrival.lines.some(({ text }) => topic.test(text) && !yours.has(norm(text))))
-      for (const consequence of ['missing-content', 'error-message']) visit.skip.add(consequence);
+    if (!left && visit.arrival.lines.some(({ text }) => topic.test(text) && !yours.has(norm(text)))) {
+      visit.skip.add('error-message');
+      // It explains a film or a map. When half of the page is gone, it explains nothing.
+      if (lossOf(expectedLines(normal), visit.arrival).kept > 0.5) visit.skip.add('missing-content');
+    }
     if (names.length > 0 || cookies.length > 0)
       findings.push({
         rule: 'trackers-after-no',

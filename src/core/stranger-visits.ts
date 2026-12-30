@@ -2,7 +2,7 @@
 
 import { COMMON_RULES, commonChecks } from './common.ts';
 import { arrive, type PageJob, waitForTheRest, withVisit } from './job.ts';
-import { confirm, type Judgement, judge, type Praise, reasonFor, undecided, withdraw } from './judge.ts';
+import { cleanTarget, confirm, type Judgement, judge, type Praise, reasonFor, undecided, withdraw } from './judge.ts';
 import { type Refusal, refusalOf } from './normal.ts';
 import type { Yardstick } from './normal-visits.ts';
 import type { Normal, PlannedStep, Rule, Shot, StepResult, StrangerDefinition, Visit, VisitReport } from './types.ts';
@@ -24,8 +24,11 @@ export async function sendStranger(
   const excuse = excuseOf(who, normal);
   if (excuse) return { id, name, line, ...undecided(excuse), stayedHome: true, durationMs: 0 };
   const rules = rulesFor(who);
-  const go = (yardstick: Normal, steps: PlannedStep[], suspects?: ReadonlySet<string>): Promise<OneVisit> =>
-    visitOnce({ job, who, normal: yardstick, order: steps, restless, rules, ...(suspects ? { suspects } : {}) });
+  const go = (
+    yardstick: Normal,
+    steps: PlannedStep[],
+    again?: Pick<VisitPlan, 'suspects' | 'doubted'>,
+  ): Promise<OneVisit> => visitOnce({ job, who, normal: yardstick, order: steps, restless, rules, ...again });
 
   let first = await go(normal, order);
   if (first.refusal && first.judgement.verdict !== 'got-in') {
@@ -44,9 +47,11 @@ export async function sendStranger(
   } else if (doubtful.length > 0) {
     const suspects = new Set(doubtful.map((finding) => finding.rule));
     const places = new Set(doubtful.flatMap((finding) => finding.targets.map((target) => target.selector)));
-    const steps = order.filter((step) => places.has(step.target.selector));
+    // A report shortens a long selector, so both have to be shortened to find the control again.
+    const steps = order.filter((step) => places.has(cleanTarget(step.target).selector));
+    for (const step of steps) places.add(step.target.selector);
     const isAboutText = [...suspects].some((rule) => rules.get(rule)?.comparesText);
-    const second = await go(isAboutText ? await askMore() : normal, steps, suspects);
+    const second = await go(isAboutText ? await askMore() : normal, steps, { suspects, doubted: places });
     judgement = second.refusal
       ? withdraw(judgement, doubtful, second.refusal.reason)
       : confirm(judgement, second.judgement, suspects, second.praise);
@@ -70,6 +75,8 @@ interface VisitPlan {
   rules: Map<string, Rule>;
   /** Set on the second visit. */
   suspects?: ReadonlySet<string>;
+  /** See `Visit.doubted`. */
+  doubted?: ReadonlySet<string>;
 }
 
 interface OneVisit {
@@ -82,7 +89,16 @@ interface OneVisit {
   shot?: Shot;
 }
 
-async function visitOnce({ job, who, normal, order, restless, rules, suspects }: VisitPlan): Promise<OneVisit> {
+async function visitOnce({
+  job,
+  who,
+  normal,
+  order,
+  restless,
+  rules,
+  suspects,
+  doubted,
+}: VisitPlan): Promise<OneVisit> {
   let seen: Visit | undefined;
   const certain = new Set<string>();
   let refusal: Refusal | undefined;
@@ -95,6 +111,7 @@ async function visitOnce({ job, who, normal, order, restless, rules, suspects }:
       suspects ? `${who.id}-again` : who.id,
       async (visit) => {
         seen = visit;
+        if (doubted && doubted.size > 0) visit.doubted = doubted;
         await arrive(visit, job.settings.consent);
         await waitForTheRest(visit, job.settings.consent, normal.first.arrival.words);
         refusal = refusalOf(visit, normal);
@@ -106,7 +123,8 @@ async function visitOnce({ job, who, normal, order, restless, rules, suspects }:
         await who.afterLoad?.(visit);
         if (scripted && (who.walk ?? 'click') === 'click') {
           const expected = new Map<number, StepResult>(normal.steps.map((s) => [s.step.index, s]));
-          await walk(visit, order, { expected, photographAll: false });
+          if (!(await walk(visit, order, { expected, photographAll: false })))
+            visit.doubt ??= 'there was no time left to try every control. Give them more with --timeout.';
         }
         visit.trace('tried the controls');
         visit.departure = await visit.snapshot();
@@ -118,7 +136,10 @@ async function visitOnce({ job, who, normal, order, restless, rules, suspects }:
         refusal ??= refusalOf(visit, normal);
         if (who.needsText && normal.first.arrival.words < 3)
           visit.doubt ??= 'there is not a word on this page, so there was nothing to read.';
-        return judge(visit, all, rules);
+        const { status = 200 } = visit;
+        if (status >= 400)
+          visit.doubt ??= `the site answered this visit with HTTP ${status}, and others with the page.`;
+        return judge(visit, all, rules, job.target);
       },
       suspects,
     );

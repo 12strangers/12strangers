@@ -3,7 +3,7 @@
 import { demoInternet, startDemo } from '../demo/index.ts';
 import { dim, type Io } from './io.ts';
 import type { Parsed } from './options.ts';
-import { EXIT, sendEverybody } from './visit.ts';
+import { sendEverybody } from './visit.ts';
 
 export async function demoCommand(parsed: Parsed, io: Io, folder = process.cwd()): Promise<number> {
   const fixed = parsed.flags.has('fixed');
@@ -17,6 +17,8 @@ export async function demoCommand(parsed: Parsed, io: Io, folder = process.cwd()
       io,
       folder,
       fakeInternet: demoInternet,
+      // The broken demo is supposed to turn people away.
+      forgives: true,
     });
     if (!parsed.flags.has('quiet') && !parsed.flags.has('json') && !parsed.flags.has('agent'))
       io.err(
@@ -27,8 +29,7 @@ export async function demoCommand(parsed: Parsed, io: Io, folder = process.cwd()
               '  The bakery looks fine to you, and that is the point. See it repaired: npx 12strangers demo --fixed\n\n',
             ),
       );
-    // The broken demo is supposed to turn people away.
-    return code === EXIT.findings ? EXIT.fine : code;
+    return code;
   } finally {
     await demo.close();
   }

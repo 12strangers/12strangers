@@ -31,6 +31,7 @@ fi
 # Everything in the report folder that is older than this file is from another run.
 # Some systems only know the second, so a summary with the same time is from this run.
 start="$(mktemp)"
+is_new() { [ -f "$out/$1" ] && [ ! "$out/$1" -ot "$start" ]; }
 
 code=0
 node "$ACTION_PATH/src/cli/main.ts" "${arguments[@]}" -- "${addresses[@]}" || code=$?
@@ -41,10 +42,13 @@ case "$code" in
   *) result=untested ;;
 esac
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
+  # Without a report from this run there is nothing to upload, also when an old one is still there.
+  report=
+  if is_new report.json; then report="$out"; fi
   # A folder name with a line break could smuggle in a second output.
-  printf 'report=%s\nresult=%s\n' "$(printf '%s' "$out" | tr -d '\r\n')" "$result" >>"$GITHUB_OUTPUT"
+  printf 'report=%s\nresult=%s\n' "$(printf '%s' "$report" | tr -d '\r\n')" "$result" >>"$GITHUB_OUTPUT"
 fi
-if [ "${INPUT_SUMMARY:-true}" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -f "$out/summary.md" ] && [ ! "$out/summary.md" -ot "$start" ]; then
+if [ "${INPUT_SUMMARY:-true}" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ] && is_new summary.md; then
   cat "$out/summary.md" >>"$GITHUB_STEP_SUMMARY"
 fi
 rm -f "$start"

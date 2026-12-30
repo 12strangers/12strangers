@@ -319,6 +319,18 @@ describe('the buttons of a banner', () => {
     assert.deepEqual(await wrongOnes([...no, 'Відхилити всі й закрити', '拒绝并关闭'], 'no'), []);
   });
 
+  it('does not take more than necessary for a no', async () => {
+    for (const label of [
+      'Accept nonessential cookies',
+      'Accept non-essential cookies',
+      'Accept necessary and optional cookies',
+      'Accept unnecessary cookies',
+    ]) {
+      const found = await answersOf([label, 'Reject all'], 'We use cookies.', true);
+      assert.deepEqual([found?.yes, found?.no], [label, 'Reject all'], label);
+    }
+  });
+
   it('does not say yes to something else', async () => {
     const about = 'We use cookies. Jane Example asks us to erase all of her orders.';
     const wrong: string[] = [];

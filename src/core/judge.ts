@@ -32,9 +32,11 @@ export interface Praise {
   doubt?: string;
 }
 
-export function judge(visit: Visit, inputs: FindingInput[], rules: Map<string, Rule>): Judgement {
+/** `target` is what was typed for a folder. All folders are served at "/", so the address does not tell them apart. */
+export function judge(visit: Visit, inputs: FindingInput[], rules: Map<string, Rule>, target?: string): Judgement {
   const { who, url } = visit;
-  const findings = inputs.map((input) => complete(who, url, input, rules.get(input.rule))).sort(worstFirst);
+  const place = target ?? url.pathname;
+  const findings = inputs.map((input) => complete(who, place, input, rules.get(input.rule))).sort(worstFirst);
   const welcome = cleanText(visit.welcome ?? who.welcome, 240);
   return conclude(findings, { welcome, ...(visit.doubt ? { doubt: cleanText(visit.doubt, 240) } : {}) });
 }
@@ -53,8 +55,10 @@ export function confirm(first: Judgement, second: Judgement, suspects: ReadonlyS
     if (!suspects.has(finding.rule)) return [finding];
     const again = second.findings.find((other) => isSame(finding, other));
     if (!again) return [];
-    // When fewer controls failed the second time, only those are certain.
-    return again.targets.length > 0 && again.targets.length < finding.targets.length ? [again] : [finding];
+    // When it was not as bad the second time, only that much is certain.
+    const isMilder = WEIGHT[again.severity] > WEIGHT[finding.severity];
+    const isSmaller = again.targets.length > 0 && again.targets.length < finding.targets.length;
+    return isMilder || isSmaller ? [again] : [finding];
   });
   return conclude(findings.sort(worstFirst), praise);
 }
@@ -74,7 +78,7 @@ function isSame(a: Finding, b: Finding): boolean {
   return a.targets.some((target) => known.has(target.selector));
 }
 
-function complete(who: StrangerDefinition, url: URL, input: FindingInput, rule: Rule | undefined): Finding {
+function complete(who: StrangerDefinition, place: string, input: FindingInput, rule: Rule | undefined): Finding {
   const targets = (input.targets ?? []).map(cleanTarget);
   return {
     rule: input.rule,
@@ -86,7 +90,7 @@ function complete(who: StrangerDefinition, url: URL, input: FindingInput, rule: 
     exhibits: (input.exhibits ?? []).map(cleanExhibit),
     fix: rule?.fix ?? '',
     ...(rule?.example ? { example: rule.example } : {}),
-    fingerprints: fingerprintsOf([who.id, input.rule, url.pathname], targets),
+    fingerprints: fingerprintsOf([who.id, input.rule, place], targets),
   };
 }
 

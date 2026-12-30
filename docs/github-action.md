@@ -100,7 +100,7 @@ Everything else, such as headers or your own strangers, goes into the [config fi
 
 | Output | What it is |
 | --- | --- |
-| `report` | Folder with the report, for `actions/upload-artifact`. |
+| `report` | Folder with the report, for `actions/upload-artifact`. Empty when this run did not write one. |
 | `result` | `fine`, `findings` when the step fails because of new problems, or `untested` when the page could not be tested or an input was wrong. |
 
 ## Start with old problems

@@ -253,7 +253,14 @@ export const tabber: StrangerDefinition = {
 
     const skipped = normal.steps
       .map((s) => s.step)
-      .filter((step) => !step.focusable && !ARROW_KEY_ROLES.has(step.target.role));
+      .filter(
+        ({ focusable, target }) =>
+          !focusable &&
+          !ARROW_KEY_ROLES.has(target.role) &&
+          isInDoubt(visit, target) &&
+          // Some pages move the focus themselves. Where Tab has been, Tab can go.
+          !trip.stops.some((stop) => stop.target.selector === target.selector),
+      );
     const suspects = skipped.map((step) => step.target.selector);
     const byArrows = list(pathAs, suspects.length)(await visit.page.evaluate(reachedByArrows, suspects));
     const unreachable = skipped.filter((step) => !byArrows.includes(step.target.selector));
@@ -307,6 +314,8 @@ export const tabber: StrangerDefinition = {
     return findings;
   },
 };
+
+const isInDoubt = ({ doubted }: Visit, { selector }: TargetRef): boolean => doubted?.has(selector) ?? true;
 
 const isPattern = (count: number, all: number): boolean => count >= 2 && count >= all / 3;
 
@@ -448,6 +457,7 @@ async function ignoresKeys(visit: Visit, normal: Normal): Promise<PlannedStep[]>
     .filter(
       (step) =>
         step.focusable &&
+        isInDoubt(visit, step.target) &&
         !/^(button|summary|a|input|select|textarea)$/.test(step.tag) &&
         !ARROW_KEY_ROLES.has(step.target.role),
     );

@@ -177,7 +177,7 @@ That file is as good as your password. Do not commit it, and use a test account.
 | 0 | Fine. Nobody was turned away, or only for reasons that are in the baseline. |
 | 1 | Somebody was turned away. With `--fail-on struggled`, also when somebody struggled. |
 | 2 | The command was wrong, for example a typo or a file that does not exist. |
-| 3 | The page could not be tested. Even a normal visitor could not open it, nobody answered in the time that `--wait` allows, every single verdict was "couldn't tell", or no browser was found. |
+| 3 | The page could not be tested. Even a normal visitor could not open it, no address answered in the time that `--wait` allows, every single verdict was "couldn't tell", or no browser was found. |
 
 With several pages, a 3 wins over a 1: one page that could not be tested is enough. The report still says who was turned away from the others.
 
@@ -199,7 +199,7 @@ The folder is called `12strangers-report` unless you say `--out`. It contains a 
 | `card.png` | `--format card` | A picture to share, 1200 by 630 pixels at double size. |
 | `share.txt` | `--format text` | Three lines to share. |
 
-A new run replaces the files of the last one. Files that the tool did not write stay where they are. When one of them is in the way, the run stops before it starts and says so.
+A new run replaces the files of the last one. Files that the tool did not write stay where they are. When one of them is in the way, the run stops before it starts and says so. Two runs at the same time need two folders, so give one of them another `--out`.
 
 **Look before you share.** Screenshots show what the page shows, and that can be somebody's name or address. Header values of six characters or more are hidden when the page repeats them, and addresses are written without the values in their query. Texts that look like an access token or an email address are hidden as well, but no tool finds all of them.
 
@@ -217,9 +217,9 @@ Commit the file. From now on, only new problems fail:
 npx 12strangers http://localhost:3000 --baseline 12strangers-baseline.json
 ```
 
-Known findings stay in the report, marked as known. Every element with a problem has an entry of its own, made of the stranger, the rule, the path of the page and the name of the element. So an entry survives another port, another day and another number in the text, and a second broken button does not hide behind the first one. A finding is new again when a control gets another name or when the problem gets worse.
+Known findings stay in the report, marked as known. Every element with a problem has an entry of its own, made of the stranger, the rule, the path of the page and the name of the element. For a folder, what you typed takes the place of the path, so two apps in one repository can share a baseline. So an entry survives another port, another day and another number in the text, and a second broken button does not hide behind the first one. A finding is new again when a control gets another name or when the problem gets worse.
 
-After a repair, write the baseline again, so that the old problem cannot come back unnoticed. `--update-baseline` only replaces what this run has looked at. With `--only tabber`, the entries of everybody else stay. To start over, delete the file first.
+After a repair, write the baseline again, so that the old problem cannot come back unnoticed. `--update-baseline` only replaces what this run has looked at. With `--only tabber`, the entries of everybody else stay, and so do those of a rule that you `--ignore`. To start over, delete the file first.
 
 `--ignore` is different. It switches a rule off for everybody, and the report does not mention it at all.
 

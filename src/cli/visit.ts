@@ -12,7 +12,7 @@ import { renderAgent, renderJson, renderTerminal } from '../report/index.ts';
 import { oneLine } from '../report/text.ts';
 import { openBaseline } from './baseline.ts';
 import { type Config, FAIL_ON, type FailOn, FROM_ENV, loadConfig, readHeaders } from './config.ts';
-import { prepareFolder, writeReport } from './files.ts';
+import { claimFolder, prepareFolder, writeReport } from './files.ts';
 import type { Io } from './io.ts';
 import { choiceFrom, numberFrom, type Parsed } from './options.ts';
 import { showProgress } from './progress.ts';
@@ -49,9 +49,22 @@ export interface Trip {
   io: Io;
   folder: string;
   fakeInternet?: FakeInternet;
+  /** Findings are what this run is for, so they are no reason to fail. */
+  forgives?: boolean;
 }
 
 export async function sendEverybody(trip: Trip): Promise<number> {
+  let release: (() => void) | undefined;
+  try {
+    return await visitAndReport(trip, (give) => {
+      release = give;
+    });
+  } finally {
+    release?.();
+  }
+}
+
+async function visitAndReport(trip: Trip, onClaim: (release: () => void) => void): Promise<number> {
   const { urls, names, parsed, config, io, folder, fakeInternet } = trip;
   const { flags, lists, text } = parsed;
   const outFolder = resolve(folder, text.get('out') ?? config.out ?? '12strangers-report');
@@ -65,7 +78,9 @@ export async function sendEverybody(trip: Trip): Promise<number> {
 
   const options = runOptions({ urls, parsed, config, folder });
   checkOptions(options);
-  prepareFolder(outFolder, formats, config.strangers);
+  if (baselineFile) keepApart(resolve(folder, baselineFile), outFolder, baselineFile);
+  let tidyUp: (() => void) | undefined = prepareFolder(outFolder, formats, config.strangers);
+  onClaim(claimFolder(outFolder));
   const progress = flags.has('quiet') ? undefined : showProgress(io);
   let report: Report;
   try {
@@ -75,7 +90,12 @@ export async function sendEverybody(trip: Trip): Promise<number> {
       shotsDir: join(outFolder, 'shots'),
       ...(names ? { targets: names } : {}),
       ...(fakeInternet ? { fakeInternet } : {}),
-      ...(progress ? { onEvent: (event) => progress.onEvent(event) } : {}),
+      onEvent: (event) => {
+        // The first event comes when the browser is up and before the first picture is taken.
+        tidyUp?.();
+        tidyUp = undefined;
+        progress?.onEvent(event);
+      },
     });
   } finally {
     progress?.stop();
@@ -97,13 +117,20 @@ export async function sendEverybody(trip: Trip): Promise<number> {
   }
   // The result comes first. It took a while, and a full disk does not make it less true.
   for (const { text } of problems) io.err(`${text}\n`);
-  if (isUpdate && baseline) io.err(`${baseline.update(report)}\n`);
+  if (isUpdate && baseline) io.err(`${baseline.update(report, options.ignore)}\n`);
   const html = files.get('html');
   if (flags.has('open') && html) openFile(html);
-  const code = exitCode(report, failOn);
-  if (isUpdate && code === EXIT.findings) return EXIT.fine;
+  const result = exitCode(report, failOn);
+  const code = result === EXIT.findings && (isUpdate || trip.forgives) ? EXIT.fine : result;
   // Nobody waits for the card. A build that reads one of the others has to know that it is missing.
   return code === EXIT.fine && problems.some(({ format }) => format !== 'card') ? EXIT.usage : code;
+}
+
+/** The baseline would replace the report that was just written, or the other way round. */
+function keepApart(baseline: string, outFolder: string, typed: string): void {
+  const reports = Object.values(FORMATS).map(({ file }) => join(outFolder, file).toLowerCase());
+  if (reports.includes(baseline.toLowerCase()))
+    throw new UsageError(`${typed} is where the report goes. Choose another name for the baseline.`);
 }
 
 function runOptions({ urls, parsed, config, folder }: Pick<Trip, 'urls' | 'parsed' | 'config' | 'folder'>): RunOptions {

@@ -100,11 +100,15 @@ export function landedAt(asked: URL, final: string): string | undefined {
 const LOGIN =
   /(^|[/._-])(log[-_]?in|log[-_]?on|sign[-_]?in|sign[-_]?on|sso|saml2?|oauth2?|authorize|auth|authenticate|connexion|anmelden|einloggen|iniciar-sesion|entrar|accedi|inloggen)(?=[/._-]|$)/i;
 
+/** Some apps keep the page behind a hash, such as `#/orders`. Any other hash is a place on the same page. */
+const routeOf = ({ hash }: URL): string => (/^#!?\//.test(hash) ? hash : '');
+
 /** The login page itself can be tested. But nobody who asked for another page has seen that one. */
 function sentToLogin({ url, arrival }: Visit): string | undefined {
-  const landed = landedAt(url, arrival.url);
-  const isLogin = (at: URL): boolean => LOGIN.test(at.hostname + at.pathname);
-  return landed !== undefined && isLogin(new URL(arrival.url)) && !isLogin(url) ? landed : undefined;
+  const at = URL.parse(arrival.url);
+  if (!at || (landedAt(url, arrival.url) === undefined && routeOf(at) === routeOf(url))) return undefined;
+  const isLogin = (one: URL): boolean => LOGIN.test(one.hostname + one.pathname + routeOf(one).split('?')[0]);
+  return isLogin(at) && !isLogin(url) ? cleanUrl(at) : undefined;
 }
 
 /** Why a normal visitor could not be used as the yardstick, if so. */
@@ -142,6 +146,8 @@ export function refusalOf(visit: Visit, normal: Normal): Refusal | undefined {
   const { status } = visit;
   if (status === 429) return { reason: TOO_MANY, whole: true };
   if (isBotCheck(visit)) return { reason: 'the site answered with a bot check instead of the page.', whole: true };
+  if (status === 401 || sentToLogin(visit))
+    return { reason: 'the site asked this visit for a login, although it let others in.', whole: true };
   if (status === 403 || status === 503)
     return { reason: `the site refused this visit (HTTP ${status}), although it let others in.`, whole: true };
   const refused = (one: Visit): string[] =>

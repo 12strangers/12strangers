@@ -56,7 +56,7 @@ const STAGED = {
   ],
   tabber: [
     'Presses Tab up to 60 times and writes down every stop. At up to 16 stops it compares pictures with and without focus. If they are identical, nothing shows where the focus is. Text fields are left out of that, because the cursor blinks in them. Every control that worked with a mouse has to be reachable, and if it is not a real button, it has to react to Enter or Space. Items that people reach with the arrow keys, such as tabs in a tab list, are left out.',
-    'Focus counts as stuck when eight stops in a row are in only one or two places and Escape does not help.',
+    'Focus counts as stuck when eight stops in a row are in only one or two places and Escape does not help. A button inside a dialog counts as a way out, because it usually closes it.',
   ],
   listener: [
     "Reads Chrome's accessibility tree from top to bottom. That is the information a screen reader gets. It presses nothing itself. Whether a change is announced comes from what happened when the normal visitors pressed the controls.",
@@ -89,7 +89,7 @@ const STAGED = {
   ],
   'real-name': [
     "Fills in fields for a name, an email address or a phone number and looks at what the page thinks of the value: what the browser says, what the page marks as invalid, and what it writes next to the field. The names are O'Brien, O’Connor, Nguyễn, 李娜, محمد, Zoë, Anne-Marie, Ng and O. Nothing is submitted.",
-    'A field called only "Name" is filled in when the same form also asks how to reach somebody. Otherwise it could be the name of a project or a pet. Each field is tried with plain values first, such as Jane Smith. If even those are refused, nobody is blamed. A form that only checks names on the server, after it was sent, is not caught.',
+    'A field that takes a name and changes it, such as O\'Brien into OBrien, is reported as well. A field called only "Name" is filled in when the same form also asks how to reach somebody. Otherwise it could be the name of a project or a pet. Each field is tried with plain values first, such as Jane Smith. If even those are refused, nobody is blamed. A form that only checks names on the server, after it was sent, is not caught.',
   ],
 };
 

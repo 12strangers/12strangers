@@ -65,12 +65,9 @@ describe('the baseline', () => {
     const targets = [targetOf('Order'), targetOf('Menu')];
     const fingerprints = targets.map(({ name }) => ({ id: name.toLowerCase(), about: name }));
     const visit = visitReportOf('tabber', 'struggled', { findings: [findingOf({ targets, fingerprints })] });
-    update(
-      'readable.json',
-      reportOf([pageReportOf([visit], { url: 'http://127.0.0.1:51234/shop', target: './dist' })]),
-    );
-    // Without the host, because a served folder has another port every time.
-    const entry = { severity: 'friction', page: '/shop', stranger: 'tabber', rule: 'dead-control' };
+    update('readable.json', reportOf([pageReportOf([visit], { url: 'http://127.0.0.1:51234/', target: './dist' })]));
+    // What was typed, because a served folder has another port every time, and all of them are at home at "/".
+    const entry = { severity: 'friction', page: './dist', stranger: 'tabber', rule: 'dead-control' };
     assert.deepEqual(JSON.parse(read('readable.json')), {
       version: 1,
       findings: [
@@ -118,6 +115,39 @@ describe('the baseline', () => {
       openBaseline(ROOM, 'worse.json').entries.map((entry) => entry.severity),
       ['blocker'],
     );
+  });
+
+  it('remembers the worst of two pages that share an entry, whichever came first', () => {
+    const pages = (['blocker', 'friction'] as const).map((severity) =>
+      pageReportOf([found('tabber', severity, 'aaa')]),
+    );
+    for (const [name, order] of [
+      ['worst-first.json', pages],
+      ['worst-last.json', pages.toReversed()],
+    ] as const) {
+      update(name, reportOf([...order]));
+      assert.deepEqual(
+        openBaseline(ROOM, name).entries.map((entry) => entry.severity),
+        ['blocker'],
+      );
+    }
+  });
+
+  it('keeps what a run was told to ignore', () => {
+    update('ignored.json', reportOf([pageReportOf([found('tabber', 'friction', 'aaa')])]));
+    const quiet = reportOf([pageReportOf([visitReportOf('tabber')])]);
+    openBaseline(ROOM, 'ignored.json', true).update(quiet, ['dead-control']);
+    assert.deepEqual(idsIn('ignored.json'), ['aaa']);
+    openBaseline(ROOM, 'ignored.json', true).update(quiet, ['tiny-text']);
+    assert.deepEqual(idsIn('ignored.json'), []);
+  });
+
+  it('keeps two folders with a page at the same address apart', () => {
+    const at = (target: string, ...visits: VisitReport[]): Report =>
+      reportOf([pageReportOf(visits, { url: 'http://127.0.0.1:5000/', target })]);
+    update('apps.json', at('./shop', found('tabber', 'friction', 'aaa')));
+    update('apps.json', at('./account', visitReportOf('tabber')));
+    assert.deepEqual(idsIn('apps.json'), ['aaa']);
   });
 
   it('says how to make one when there is none', () => {

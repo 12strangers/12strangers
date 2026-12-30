@@ -185,6 +185,14 @@ describe('the fingerprints of a finding', () => {
   };
   const about = (...names: string[]) => ({ targets: names.map((name) => targetOf(name)) });
 
+  it('tell two folders apart that are both served at "/"', () => {
+    const idIn = (target: string): string | undefined =>
+      judge(visitOf({ who: SOMEBODY }), [{ rule: 'odd-thing', title: 'Odd.', ...about('Menu') }], RULES, target)
+        .findings[0]?.fingerprints[0]?.id;
+    assert.notEqual(idIn('./shop'), idIn('./account'));
+    assert.equal(idIn('./shop'), idIn('./shop'));
+  });
+
   it('are one for each element, so a new one does not hide behind the old ones', () => {
     const both = prints(about('Order', 'Menu'));
     assert.deepEqual(both, [...prints(about('Order')), ...prints(about('Menu'))]);
@@ -312,6 +320,17 @@ describe('confirm', () => {
 
   it('is content with the same rule when no control is involved', () => {
     assert.deepEqual(confirm(result([slow]), result([{ ...slow, title: 'Again.' }]), suspects, FINE).findings, [slow]);
+  });
+
+  it('only claims as much as both visits had', () => {
+    const milder = { ...slow, severity: 'friction' as const, title: 'They waited a little.' };
+    for (const [first, second] of [
+      [slow, milder],
+      [milder, slow],
+    ] as const) {
+      const { verdict, headline } = confirm(result([first]), result([second]), suspects, FINE);
+      assert.deepEqual([verdict, headline], ['struggled', milder.title]);
+    }
   });
 
   it('keeps findings that did not need a second look', () => {

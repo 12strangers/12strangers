@@ -237,6 +237,8 @@ describe('the text for a coding agent', () => {
 
   it('says when there is nothing to repair', () => {
     assert.match(renderAgent(reportOf('got-in', 'got-in')), /\nNothing to repair\.\n$/);
+    assert.match(renderAgent(reportOf('got-in', 'unsure')), /\nNothing to repair\. The lines above say who could not/);
+    assert.match(renderAgent(reportOf('unsure', 'unsure')), /\nNobody could tell how the page is, so this is no proof/);
   });
 
   it('starts with a page that never opened, and how to check exactly that one', () => {

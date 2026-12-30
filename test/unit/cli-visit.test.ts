@@ -123,6 +123,14 @@ describe('visitCommand', () => {
     assert.match(await complaintAbout([HERE, '--config', 'nope.js']), /^There is no config file at/);
   });
 
+  it('does not let the baseline and the report write over each other', async () => {
+    const argv = [HERE, '--out', 'results', '--baseline', 'results/Report.json', '--update-baseline'];
+    assert.equal(
+      await complaintAbout(argv),
+      'results/Report.json is where the report goes. Choose another name for the baseline.',
+    );
+  });
+
   it('leaves no folder behind when a name is wrong', async () => {
     assert.match(await complaintAbout([HERE, '--only', 'blockr']), /"blockr"\. Did you mean "blocker"\?$/);
     assert.match(await complaintAbout([HERE, '--ignore', 'dead-contorl']), /"dead-contorl"\. Did you mean/);

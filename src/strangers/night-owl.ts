@@ -68,7 +68,9 @@ function measureContrast(): Reading[] {
     if (!block) return { at: line.at, text: line.text };
     // The color that counts belongs to the element that holds the text itself.
     const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, (node) =>
-      /\S/.test((node as Text).data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP,
+      /\S/.test((node as Text).data) && node.parentElement && kit.isVisible(node.parentElement)
+        ? NodeFilter.FILTER_ACCEPT
+        : NodeFilter.FILTER_SKIP,
     );
     const el = walker.nextNode()?.parentElement ?? block;
     const style = getComputedStyle(el);

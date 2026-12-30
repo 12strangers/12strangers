@@ -6,6 +6,7 @@ import { basename, dirname, isAbsolute, relative, resolve } from 'node:path';
 import { closest } from '../core/closest.ts';
 import { parseAddress, UsageError } from '../core/options.ts';
 import { cleanUrl } from '../core/redact.ts';
+import { listOf } from '../core/sentences.ts';
 import { type StaticServer, serveFolder } from '../core/serve.ts';
 import { sleep } from '../core/visit.ts';
 import { FORMATS } from '../report/formats.ts';
@@ -94,24 +95,29 @@ export function shortPath(folder: string, typed: string): string {
   return short.startsWith('.') ? short : `./${short}`;
 }
 
-/** Asks again and again until something answers, so `npm start & 12strangers ...` works. */
+/**
+ * Asks again and again until something answers, so `npm start & 12strangers ...` works. When only some of the
+ * addresses answer, those are worth a visit, and the report says that nobody could open the others.
+ */
 export async function waitForServer(urls: string[], seconds: number): Promise<void> {
   const until = Date.now() + seconds * 1000;
-  for (const url of urls) {
-    for (;;) {
-      if (await answers(url)) break;
-      if (Date.now() > until)
-        throw new NobodyThere(
-          `I waited ${seconds} ${seconds === 1 ? 'second' : 'seconds'}, and ${cleanUrl(url)} did not answer.`,
-        );
-      await sleep(500);
+  const wait = async (url: string): Promise<boolean> => {
+    for (let left = seconds * 1000; left > 0; left = until - Date.now()) {
+      if (await answers(url, Math.min(5000, left))) return true;
+      await sleep(Math.min(500, Math.max(0, until - Date.now())));
     }
-  }
+    return false;
+  };
+  const there = await Promise.all(urls.map(wait));
+  if (there.includes(true)) return;
+  throw new NobodyThere(
+    `I waited ${seconds} ${seconds === 1 ? 'second' : 'seconds'}, and ${listOf(urls.map(cleanUrl))} did not answer.`,
+  );
 }
 
-async function answers(url: string): Promise<boolean> {
+async function answers(url: string, patience: number): Promise<boolean> {
   try {
-    const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(5000) });
+    const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(Math.ceil(patience)) });
     await response.body?.cancel();
     return true;
   } catch (error) {

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { hostname } from 'node:os';
 import { basename, join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { prepareFolder, writeReport } from '../../src/cli/files.ts';
+import { claimFolder, prepareFolder, writeReport } from '../../src/cli/files.ts';
 import { UsageError } from '../../src/core/options.ts';
 import type { Format } from '../../src/report/formats.ts';
 import { STRANGERS } from '../../src/strangers/index.ts';
@@ -32,7 +33,7 @@ function reportWith(...names: string[]): string {
 /** What it says when it cannot use a folder. */
 function complaintAbout(folder: string, formats?: Format[]): string {
   try {
-    prepareFolder(folder, formats);
+    prepareFolder(folder, formats)();
   } catch (error) {
     assert.ok(error instanceof UsageError, String(error));
     return error.message;
@@ -40,10 +41,42 @@ function complaintAbout(folder: string, formats?: Format[]): string {
   return '(no complaint)';
 }
 
+describe('claimFolder', () => {
+  it('lets one run at a time write into a folder', () => {
+    const folder = folderWith();
+    const release = claimFolder(folder);
+    assert.throws(
+      () => claimFolder(folder),
+      new UsageError(`Another run is writing to ${folder}. Wait for it, or give this one a folder with --out.`),
+    );
+    release();
+    claimFolder(folder)();
+    assert.deepEqual(readdirSync(folder), ['shots']);
+  });
+
+  it('does not wait for a run that is long gone', () => {
+    const folder = folderWith();
+    for (const left of [
+      'another-container 1',
+      `${hostname()} 999999999`,
+      `${hostname()} ${process.pid}`,
+      'nonsense',
+      '',
+    ]) {
+      writeFileSync(join(folder, '.running'), left);
+      claimFolder(folder)();
+    }
+    claimFolder(folder);
+    const yesterday = Date.now() / 1000 - 86_400;
+    utimesSync(join(folder, '.running'), yesterday, yesterday);
+    claimFolder(folder)();
+  });
+});
+
 describe('prepareFolder', () => {
   it('makes a folder that stays out of Git', () => {
     const folder = join(ROOM, 'new', 'report');
-    prepareFolder(folder);
+    prepareFolder(folder)();
     assert.ok(existsSync(join(folder, 'shots')));
     assert.equal(readFileSync(join(folder, '.gitignore'), 'utf8'), '*\n');
   });
@@ -55,27 +88,27 @@ describe('prepareFolder', () => {
     ]);
     const more = ['shots/1-blocker-again-02-end.jpg', 'shots/1-somebody-01-arrival.jpg'];
     const folder = reportWith(...own, ...more);
-    prepareFolder(folder, [], [SOMEBODY]);
+    prepareFolder(folder, [], [SOMEBODY])();
     assert.deepEqual(readdirSync(join(folder, 'shots')), []);
   });
 
   it('tidies up after a run that was stopped', () => {
     const folder = join(ROOM, 'stopped');
-    prepareFolder(folder);
+    prepareFolder(folder)();
     writeFileSync(join(folder, 'shots', '1-blocker-01-arrival.jpg'), '');
-    prepareFolder(folder);
+    prepareFolder(folder)();
     assert.deepEqual(readdirSync(join(folder, 'shots')), []);
   });
 
   it('removes a summary of the last run, or it would stay next to a new report', async () => {
     const folder = join(ROOM, 'older');
-    prepareFolder(folder);
+    prepareFolder(folder)();
     await writeReport(sampleReport(), folder, ['markdown', 'junit', 'text']);
-    prepareFolder(folder, ['junit']);
+    prepareFolder(folder, ['junit'])();
     assert.deepEqual(readdirSync(folder).sort(), ['.gitignore', 'index.html', 'junit.xml', 'report.json', 'shots']);
     // In a folder that the project shares with others, nobody knows whose they are.
     const shared = reportWith('summary.md');
-    prepareFolder(shared);
+    prepareFolder(shared)();
     assert.ok(existsSync(join(shared, 'summary.md')));
   });
 
@@ -91,8 +124,24 @@ describe('prepareFolder', () => {
     ];
     const folder = reportWith(...others);
     writeFileSync(join(folder, '.gitignore'), '*\n');
-    prepareFolder(folder);
+    prepareFolder(folder)();
     for (const name of others) assert.equal(readFileSync(join(folder, name), 'utf8'), name);
+  });
+
+  it('keeps notes that somebody put into the report folder', () => {
+    const folder = reportWith('summary.md');
+    writeFileSync(join(folder, '.gitignore'), '*\n');
+    prepareFolder(folder)();
+    assert.equal(readFileSync(join(folder, 'summary.md'), 'utf8'), 'summary.md');
+    assert.match(complaintAbout(folder, ['markdown']), /called summary\.md that is not ours/);
+  });
+
+  it('touches nothing of the last report until the visit begins', () => {
+    const folder = reportWith('shots/1-blocker-01-arrival.jpg');
+    const tidyUp = prepareFolder(folder);
+    assert.deepEqual(readdirSync(join(folder, 'shots')), ['1-blocker-01-arrival.jpg']);
+    tidyUp();
+    assert.deepEqual(readdirSync(join(folder, 'shots')), []);
   });
 
   it('never replaces a file that is not ours', () => {
@@ -115,7 +164,7 @@ describe('prepareFolder', () => {
     const every: Format[] = ['markdown', 'junit', 'badge', 'text', 'agent', 'card'];
     for (const report of [sampleReport(), closedReport(), happyReport()]) {
       const shared = folderWith('package.json');
-      prepareFolder(shared, every);
+      prepareFolder(shared, every)();
       const { problems } = await writeReport(report, shared, every.slice(0, -1));
       assert.deepEqual(problems, []);
       assert.equal(complaintAbout(shared, every), '(no complaint)');
@@ -161,11 +210,11 @@ describe('prepareFolder', () => {
 
   it('does not hide the files of a project from Git', () => {
     const folder = folderWith('package.json');
-    prepareFolder(folder);
+    prepareFolder(folder)();
     assert.ok(!existsSync(join(folder, '.gitignore')));
     const own = reportWith();
     writeFileSync(join(own, '.gitignore'), 'shots\n');
-    prepareFolder(own);
+    prepareFolder(own)();
     assert.equal(readFileSync(join(own, '.gitignore'), 'utf8'), 'shots\n');
   });
 });

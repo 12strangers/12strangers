@@ -350,6 +350,8 @@ export interface Visit {
   measured?: unknown;
   /** Rules that this visit has to confirm. Undefined on the first visit, when everything counts. */
   readonly suspects?: ReadonlySet<string>;
+  /** The elements that this visit has to confirm. What fails for the first time now is a coincidence as well. */
+  doubted?: ReadonlySet<string>;
   cdp(): Promise<CDPSession>;
   snapshot(): Promise<Snapshot>;
   /** Takes a screenshot of the visible part of the page. */

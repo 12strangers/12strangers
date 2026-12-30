@@ -69,8 +69,11 @@ export function isShown(text: string, seen: Snapshot): boolean {
 /** The line without its numbers, which are often different a moment later. */
 const shapeOf = (text: string): string => norm(text).replace(/\d+(?:[.,:]\d+)*/g, '#');
 
-/** Which of the expected lines a visitor did not get. */
-export function lossOf(expected: TextLine[], seen: Snapshot): Loss {
+/**
+ * Which of the expected lines a visitor did not get. With `once`, a word stands for one expected word and
+ * not for all of them, so a list of names is not the same as every sentence with these names.
+ */
+export function lossOf(expected: TextLine[], seen: Snapshot, { once = false } = {}): Loss {
   const everything = [...seen.lines.map((line) => line.text), ...seen.glimpsed];
   const exact = new Set(everything.map(norm));
   // Lines that nobody expected. One of them may be an expected line with another number.
@@ -78,7 +81,9 @@ export function lossOf(expected: TextLine[], seen: Snapshot): Loss {
   const others = new Map<string, number>();
   for (const shape of everything.filter((text) => !wanted.has(norm(text))).map(shapeOf))
     others.set(shape, (others.get(shape) ?? 0) + 1);
-  const words = new Set(everything.flatMap(wordsOf));
+  const words = new Map<string, number>();
+  for (const word of everything.flatMap(wordsOf)) words.set(word, once ? (words.get(word) ?? 0) + 1 : Infinity);
+  const before = new Map<string, number>();
   const missing: TextLine[] = [];
   let total = 0;
   let kept = 0;
@@ -94,7 +99,14 @@ export function lossOf(expected: TextLine[], seen: Snapshot): Loss {
     }
     // A different line break is not a loss. But when a line is gone, its "the" and "and" are gone as well,
     // even if other lines have the same words.
-    const present = own.filter((word) => words.has(word)).length;
+    const spend = (word: string): boolean => {
+      const left = words.get(word) ?? 0;
+      if (left > 0) words.set(word, left - 1);
+      return left > 0;
+    };
+    // Pages repeat whole lines, for example for a strip that runs in circles. One of them is enough.
+    const present = before.get(norm(line.text)) ?? own.filter(spend).length;
+    before.set(norm(line.text), present);
     if (own.length > 0 && present / own.length < 0.6) missing.push(line);
     else kept += present;
   }

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import type { PageReport } from '../../src/core/types.ts';
 import { cli, filesBelow, inFolder, start } from '../helpers/cli.ts';
 import { browsersOf, survivors } from '../helpers/processes.ts';
 import { problemsWith, type Schema } from '../helpers/schema.ts';
@@ -156,6 +157,30 @@ describe('12strangers <address>', { concurrency: 3 }, () => {
       assert.ok(![...filesBelow(folder).keys()].some((file) => file.startsWith('elsewhere')));
     }));
 
+  it('visits the page that is there when another one is not', () =>
+    at({ '/': GOOD }, async ({ url }, folder) => {
+      const { code, all } = await cli(folder, [url, 'http://127.0.0.1:1/', '--only', 'tabber', '--wait', '2']);
+      assert.equal(code, 3, all);
+      const { pages } = JSON.parse(String(filesBelow(folder).get('12strangers-report/report.json')));
+      assert.deepEqual(
+        pages.map((page: PageReport) => [page.normal.ok, page.visits.length]),
+        [
+          [true, 1],
+          [false, 0],
+        ],
+      );
+    }));
+
+  it('keeps the last report when the browser does not start', () =>
+    at({ '/': GOOD }, async ({ url }, folder) => {
+      const first = await cli(folder, [url, '--only', 'tabber', '--format', 'markdown']);
+      assert.equal(first.code, 0, first.all);
+      const before = filesBelow(folder);
+      const second = await cli(folder, [url, '--only', 'tabber', '--browser', join(folder, 'no-browser')]);
+      assert.notEqual(second.code, 0, second.all);
+      assert.deepEqual([...filesBelow(folder).keys()], [...before.keys()]);
+    }));
+
   it('explains what keeps everybody out, and what helps', () =>
     at(
       {
@@ -213,6 +238,13 @@ describe('the other commands', { concurrency: 3 }, () => {
       assert.equal(open.code, 0, open.all);
       assert.match(open.out, /~ +Sandbox +off, because you asked for it/, open.all);
       assert.deepEqual([...filesBelow(folder).keys()], []);
+    }));
+
+  it('demo fails when something is in the way of a file that was asked for', () =>
+    inFolder('demo-full', async (folder) => {
+      mkdirSync(join(folder, 'report/junit.xml'), { recursive: true });
+      const { code, all } = await cli(folder, ['demo', '--only', 'real-name', '--format', 'junit', '--out', 'report']);
+      assert.equal(code, 2, all);
     }));
 
   it('demo shows both bakeries', () =>

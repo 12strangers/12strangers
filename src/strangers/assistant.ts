@@ -81,10 +81,8 @@ export const assistant: StrangerDefinition = {
     const yours = normal.first.arrival.words;
     const hidden = list(textOf(5000), 20_000)(await visit.page.evaluate(readHidden));
     const theirs = visit.arrival.words + wordsOf(hidden.join('\n')).length;
-    const loss = lossOf(expectedLines(normal), {
-      ...visit.arrival,
-      glimpsed: [...visit.arrival.glimpsed, ...hidden],
-    });
+    const seen = { ...visit.arrival, glimpsed: [...visit.arrival.glimpsed, ...hidden] };
+    const loss = lossOf(expectedLines(normal), seen, { once: true });
     const lost = Math.max(0, normal.agreement - loss.kept);
     const text = [...visit.arrival.lines.map((line) => line.text), ...hidden].join('\n').trim();
     const exhibits: FindingInput['exhibits'] = [

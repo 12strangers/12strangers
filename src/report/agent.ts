@@ -56,7 +56,16 @@ export function renderAgent(report: Report): string {
       `5. At the end send everybody again: ${everybody}`,
     );
   } else if (brokenPages(report).length === 0) {
-    lines.push('', 'Nothing to repair.');
+    const verdicts = report.pages.flatMap((page) => page.visits.map((visit) => visit.verdict));
+    const isSure = !verdicts.includes('unsure');
+    lines.push(
+      '',
+      isSure
+        ? 'Nothing to repair.'
+        : verdicts.every((verdict) => verdict === 'unsure')
+          ? 'Nobody could tell how the page is, so this is no proof that it works.'
+          : 'Nothing to repair. The lines above say who could not tell, and why.',
+    );
   }
   return `${disarm(lines.join('\n'))}\n`;
 }

@@ -50,11 +50,11 @@ export function gotFurther(step: StepResult, usual: StepResult | undefined, arri
   return usual?.isUnfinished === true && newText(step, usual, arrival).some((text) => !isErrorMessage(text));
 }
 
-/** Tries every step in order. Stops early when time runs out or the page is gone. */
-export async function walk(visit: OpenVisit, steps: PlannedStep[], options: WalkOptions): Promise<void> {
+/** Tries every step in order. Stops early when the page is gone, or when time runs out. Then it returns false. */
+export async function walk(visit: OpenVisit, steps: PlannedStep[], options: WalkOptions): Promise<boolean> {
   visit.unasked = new Set(visit.log.errors);
   for (const step of steps) {
-    if (visit.timeLeft() < RESERVE_MS) return;
+    if (visit.timeLeft() < RESERVE_MS) return false;
     const expected = options.expected.get(step.index);
     // Stays there when the page never answers again.
     visit.pressing = step.target.name;
@@ -69,8 +69,9 @@ export async function walk(visit: OpenVisit, steps: PlannedStep[], options: Walk
     if (!isGone) await tidyUp(visit);
     else if (!isOver) await visit.reload();
     delete visit.pressing;
-    if (isOver) return;
+    if (isOver) return true;
   }
+  return true;
 }
 
 /** Compared with the arrival, because a long list that opens and closes again takes text away as well. */

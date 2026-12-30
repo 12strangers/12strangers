@@ -8,7 +8,7 @@ import { reasonIn } from './files.ts';
 
 /** One element with one problem. Only the first two are compared, the rest is for whoever reads the file. */
 interface Entry extends KnownFinding {
-  /** Without the host, because the same page is at home in many places. */
+  /** The path without the host, because the same page is at home in many places. For a folder, what was typed. */
   page: string;
   stranger: string;
   rule: string;
@@ -17,8 +17,8 @@ interface Entry extends KnownFinding {
 
 export interface Baseline {
   entries: Entry[];
-  /** Writes down what a run found. Returns a sentence about it. */
-  update(report: Report): string;
+  /** Writes down what a run found. Returns a sentence about it. `ignored` are the rules nobody looked at. */
+  update(report: Report, ignored?: readonly string[]): string;
 }
 
 /** `typed` is how messages call the file. An update can start with nothing. */
@@ -29,10 +29,12 @@ export function openBaseline(folder: string, typed: string, isUpdate = false): B
   const entries = isNew ? [] : entriesIn(file);
   return {
     entries,
-    update(report) {
-      const { judged, found, kept } = merge(entries, report);
+    update(report, ignored = []) {
+      const { judged, found, kept } = merge(entries, report, new Set(ignored));
       if (!judged) return `I left ${typed} alone, because nobody could be judged.`;
-      const findings = [...new Map([...kept, ...found].map((entry) => [entry.fingerprint, entry])).values()].sort(
+      const findings = [
+        ...new Map([...kept, ...found].sort(mildestFirst).map((entry) => [entry.fingerprint, entry])).values(),
+      ].sort(
         // A new problem is one new block in the diff.
         (a, b) => (orderOf(a) < orderOf(b) ? -1 : 1),
       );
@@ -64,28 +66,37 @@ function entriesIn(file: string): Entry[] {
   throw new UsageError(`${file} is not a baseline, so I leave it alone. Choose another file, or delete this one.`);
 }
 
-const isEntry = (entry: Entry): boolean =>
-  typeof entry.fingerprint === 'string' && ['blocker', 'friction', 'note'].includes(entry.severity);
+const HOW_BAD = ['note', 'friction', 'blocker'];
+const isEntry = (entry: Entry): boolean => typeof entry.fingerprint === 'string' && HOW_BAD.includes(entry.severity);
+
+/** Two pages can share an entry. The last one stays, and that has to be the worst. */
+const mildestFirst = (a: Entry, b: Entry): number => HOW_BAD.indexOf(a.severity) - HOW_BAD.indexOf(b.severity);
 
 const placeOf = ({ page, stranger }: Pick<Entry, 'page' | 'stranger'>): string => `${page}\n${stranger}`;
 const orderOf = (entry: Entry): string => [placeOf(entry), entry.rule, entry.about, entry.fingerprint].join('\n');
 
 /**
- * What this run could not look at is kept: other pages, strangers who were not sent, and
- * visits that ended in "couldn't tell".
+ * What this run could not look at is kept: other pages, strangers who were not sent, rules that
+ * were ignored, and visits that ended in "couldn't tell".
  */
-function merge(before: readonly Entry[], report: Report): { judged: boolean; found: Entry[]; kept: Entry[] } {
+function merge(
+  before: readonly Entry[],
+  report: Report,
+  ignored: ReadonlySet<string>,
+): { judged: boolean; found: Entry[]; kept: Entry[] } {
   const judged = new Set<string>();
   const found: Entry[] = [];
-  for (const { url, visits } of report.pages)
+  for (const { url, target, visits } of report.pages)
     for (const { id: stranger, verdict, findings } of visits) {
-      const page = new URL(url).pathname;
+      const page = target ?? new URL(url).pathname;
       if (verdict !== 'unsure') judged.add(placeOf({ page, stranger }));
       for (const { rule, severity, fingerprints } of findings)
         for (const { id: fingerprint, about } of fingerprints)
           found.push({ fingerprint, severity, page, stranger, rule, about });
     }
   const again = new Set(found.map((entry) => entry.fingerprint));
-  const kept = before.filter((entry) => !judged.has(placeOf(entry)) && !again.has(entry.fingerprint));
+  const kept = before.filter(
+    (entry) => (ignored.has(entry.rule) || !judged.has(placeOf(entry))) && !again.has(entry.fingerprint),
+  );
   return { judged: judged.size > 0, found, kept };
 }

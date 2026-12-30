@@ -175,6 +175,15 @@ export const calmOne: StrangerDefinition = {
     },
   ],
 
+  /** Before anybody presses a button, because what a button starts is what people asked for. */
+  async afterLoad(visit) {
+    if (visit.suspects && !visit.suspects.has('keeps-moving')) return;
+    // Movement that ends within five seconds is fine.
+    const age = number(await visit.page.evaluate(() => performance.now()));
+    if (age < 5500) await sleep(Math.min(5500, 5500 - age));
+    visit.notes['movers'] = list(moverAs, 8)(await visit.page.evaluate(findMovers));
+  },
+
   async check(visit, normal) {
     const findings: FindingInput[] = [];
     const loss = lossOf(expectedLines(normal), visit.arrival);
@@ -199,10 +208,7 @@ export const calmOne: StrangerDefinition = {
     }
 
     if (visit.suspects && !visit.suspects.has('keeps-moving')) return findings;
-    // Movement that ends within five seconds is fine.
-    const age = number(await visit.page.evaluate(() => performance.now()));
-    if (age < 5500) await sleep(Math.min(5500, 5500 - age));
-    const movers = list(moverAs, 8)(await visit.page.evaluate(findMovers));
+    const movers = visit.notes['movers'] as Mover[];
     if (await visit.page.evaluate(hasDrawing))
       visit.welcome = 'Asked for less motion, and nothing stayed hidden. We cannot see what moves inside of a drawing.';
     if (movers.length > 0) {

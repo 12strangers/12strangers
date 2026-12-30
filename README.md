@@ -129,6 +129,15 @@ More questions? There is an [FAQ](docs/faq.md), and [every option](docs/configur
 
 Did it blame your page for something that works? Did it miss something that does not? [Tell us](https://github.com/12strangers/12strangers/issues/new/choose). Nothing helps more. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run it from source, and [Your own stranger](docs/your-own-stranger.md) how to send a thirteenth.
 
+## Who made it
+
+[Youssef](https://github.com/Youssef-io) maintains 12 Strangers and decides what goes in. Two coding agents worked on it:
+
+- **Claude Code** wrote code, tests and docs.
+- **Codex** reviewed the code before the launch. It imagined what could go wrong for the first people who try it, and wrote down 32 cases. They led to 28 repairs, listed in the [changelog](CHANGELOG.md). For example, a baseline no longer hides a new problem in another app, and nobody is blamed for a cookie button that the tool itself had misread.
+
+The tool itself uses no AI.
+
 ## License
 
 [MIT](LICENSE). The reports are set in Atkinson Hyperlegible, a typeface made for readers with low vision, under the [SIL Open Font License](NOTICE).
