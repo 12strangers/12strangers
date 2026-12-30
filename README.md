@@ -134,7 +134,7 @@ Did it blame your page for something that works? Did it miss something that does
 [Youssef](https://github.com/Youssef-io) maintains 12 Strangers and decides what goes in. Two coding agents worked on it:
 
 - **Claude Code** wrote code, tests and docs.
-- **Codex** reviewed the code before the launch. It imagined what could go wrong for the first people who try it, and wrote down 32 cases. They led to 28 repairs, listed in the [changelog](CHANGELOG.md). For example, a baseline no longer hides a new problem in another app, and nobody is blamed for a cookie button that the tool itself had misread.
+- **Codex** reviewed the code before the launch. It imagined what could go wrong for the first people who try it, and wrote down 32 cases. They led to 28 repairs, listed in the [changelog](CHANGELOG.md). For example, a baseline no longer hides a new problem in another app, and nobody is blamed for a cookie button that the tool itself had misread. It also taught The Decliner to read cookie banners in Hindi, Persian, Urdu and Bengali.
 
 The tool itself uses no AI.
 

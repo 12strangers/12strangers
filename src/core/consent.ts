@@ -107,10 +107,13 @@ const foundAs = record<Found>({
  */
 function look(words: Words): Found | undefined {
   const kit = window.__12strangers;
+  // A Persian half-space can be typed as a space, and Arabic keyboards give kaf and yeh different forms.
+  const norm = (text: string): string =>
+    kit.norm(text.replaceAll('\u200c', ' ').replaceAll('ك', 'ک').replaceAll('ي', 'ی'));
   const topic = new RegExp(words.topic, 'iu');
   const cookies = new RegExp(words.cookies, 'iu');
-  const necessary = new RegExp(words.necessary, 'iu');
-  const more = new RegExp(words.more, 'iu');
+  const necessary = new RegExp(norm(words.necessary), 'u');
+  const more = new RegExp(norm(words.more), 'u');
   const policy = new RegExp(words.policy, 'giu');
   const BUTTONS = 'button, a, [role="button"], input[type="button"], input[type="submit"], [tabindex="0"]';
 
@@ -137,9 +140,9 @@ function look(words: Words): Found | undefined {
   const isKnown = (el: Element): boolean => known.has(el) || [...known].some((box) => box.contains(el));
 
   const wordsIn = (label: string): string[] => label.match(/[\p{L}\p{M}]+/gu) ?? [];
-  const everything = [words.reject, words.accept, words.settings, words.no, words.yes, words.glue].flat().map(kit.norm);
+  const everything = [words.reject, words.accept, words.settings, words.no, words.yes, words.glue].flat().map(norm);
   const vocabulary = new Set(everything.flatMap(wordsIn));
-  const others = [words.cookieWords, words.necessary].map((source) => new RegExp(kit.norm(source), 'u'));
+  const others = [new RegExp(norm(words.cookieWords), 'u'), necessary];
   // Some scripts write one word right after the other, so there we take out what we know, the longest first.
   const unspaced = /[\p{scx=Han}\p{scx=Hira}\p{scx=Kana}\p{scx=Hang}\p{scx=Thai}]/u;
   const pieces = everything.filter((piece) => unspaced.test(piece)).sort((a, b) => b.length - a.length);
@@ -150,30 +153,34 @@ function look(words: Words): Found | undefined {
   };
 
   const matcher = (phrases: string[], alone: string[] = []) => {
-    const whole = new Set(alone.map(kit.norm));
-    const exact = new Set(phrases.map(kit.norm));
+    const whole = new Set(alone.map(norm));
+    const exact = new Set(phrases.map(norm));
     // Longer phrases may sit inside a longer label: "Use necessary cookies only".
     const loose = [...exact].filter((p) => p.includes(' ') || /[\u0250-\uffff]/.test(p));
     return (el: Element, isSure: boolean): boolean => {
-      const name = kit
-        .norm(kit.nameOf(el))
+      const name = norm(kit.nameOf(el))
         .replaceAll('’', "'")
         .replace(/[.!›»→]+$/, '')
         .trim();
       if (!name || name.length > 70) return false;
       if (exact.has(name) || whole.has(name)) return true;
+      // "Only necessary" can also start "Only necessary and analytics cookies".
+      const fits = (phrase: string): boolean => !necessary.test(phrase) || !more.test(name);
       const isInside =
-        loose.some((p) => name.includes(p)) ||
+        loose.some((p) => name.includes(p) && fits(p)) ||
         // A single word counts wherever it stands: "Alle Cookies ablehnen".
-        [...exact].some((p) => p.length > 3 && ` ${name} `.includes(` ${p} `));
+        [...exact].some((p) => p.length > 3 && ` ${name} `.includes(` ${p} `) && fits(p));
       return isInside && (isSure || isUnderstood(name));
     };
   };
   const saysNo = matcher(words.reject, words.no);
   const isAccept = matcher(words.accept, words.yes);
   // "Accept necessary cookies" is a no.
-  const isReject = (el: Element, isSure: boolean): boolean =>
-    saysNo(el, isSure) || (isAccept(el, isSure) && necessary.test(kit.nameOf(el)) && !more.test(kit.nameOf(el)));
+  const isReject = (el: Element, isSure: boolean): boolean => {
+    if (saysNo(el, isSure)) return true;
+    const name = norm(kit.nameOf(el));
+    return isAccept(el, isSure) && necessary.test(name) && !more.test(name);
+  };
   const isSettings = matcher(words.settings);
   const close = new RegExp(words.close, 'i');
   /** A link leads to more text, and a cross closes the box. Every other button is something to choose. */
@@ -224,7 +231,7 @@ function look(words: Words): Found | undefined {
     const said = textIn(el);
     if (said.length < 10 || said.length > 6000) continue;
     const isSure = isKnown(el);
-    const about = said.replace(policy, '');
+    const about = said.normalize('NFC').replace(policy, '');
     if (!(isSure ? topic.test(about) : isAboutData(el, about))) continue;
     if (!buttonsIn(el).some((b) => isAccept(b, isSure) || isReject(b, isSure))) continue;
     if (!best || said.length < best.size) best = { el, size: said.length };

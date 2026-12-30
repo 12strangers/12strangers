@@ -6,6 +6,14 @@ The ids of rules and strangers, the options, the exit codes and the shape of `re
 
 ## [Unreleased]
 
+### Added
+
+- The Decliner understands cookie banners in Hindi, Persian, Urdu and Bengali. Codex wrote this one.
+
+### Fixed
+
+- A button such as "Only necessary and analytics cookies" no longer counts as a no.
+
 ## [0.1.1] - 2026-12-30
 
 Most of these came out of a review by Codex before the launch.

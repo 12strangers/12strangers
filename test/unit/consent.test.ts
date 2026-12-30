@@ -244,6 +244,64 @@ const NO = {
   id: ['Tolak semua', 'Tidak setuju'],
   vi: ['Từ chối tất cả', 'Không đồng ý', 'Không chấp nhận'],
   th: ['ปฏิเสธทั้งหมด', 'ไม่ยอมรับ'],
+  fa: [
+    'خیر',
+    'رد همه',
+    'همه کوکی‌ها را رد کنید',
+    'نمی‌پذیرم',
+    'نمی پذیرم',
+    'نمي‌پذيرم',
+    'نمیپذیرم',
+    'قبول نمی‌کنم',
+    'قبول نمیکنم',
+    'عدم پذیرش',
+    'ادامه بدون پذیرش',
+    'بدون پذیرش ادامه دهید',
+    'ادامه بدون قبول کردن',
+    'موافق نیستم',
+    'فقط کوکی‌های ضروری',
+    'پذیرش کوکی‌های ضروری',
+  ],
+  hi: [
+    'नहीं',
+    'सभी को अस्वीकार करें',
+    'सभी कुकीज़ को अस्वीकार करें',
+    'स्वीकार न करें',
+    'स्वीकार किए बिना जारी रखें',
+    'बिना स्वीकार किए जारी रखें',
+    'बिना सहमति के जारी रखें',
+    'मैं सहमत नहीं हूँ',
+    'मैं स्वीकार नहीं करता हूँ',
+    'केवल आवश्यक कुकीज़',
+    'सिर्फ़ ज़रूरी कुकीज़',
+    'ज़रूरी कुकीज़ स्वीकार करें',
+  ],
+  ur: [
+    'نہیں',
+    'سبھی کو مسترد کریں',
+    'تمام کوکیز کو رد کریں',
+    'قبول نہ کریں',
+    'قبول کیے بغیر جاری رکھیں',
+    'بغیر قبول کیے جاری رکھیں',
+    'میں قبول نہیں کرتا',
+    'میں متفق نہیں ہوں',
+    'تمام كوكيز مسترد كريں',
+    'صرف ضروری کوکیز',
+    'لازمی کوکیز قبول کریں',
+  ],
+  bn: [
+    'না',
+    'সব প্রত্যাখ্যান করুন',
+    'সমস্ত কুকি প্রত্যাখ্যান করুন',
+    'গ্রহণ করবেন না',
+    'গ্রহণ না করে চালিয়ে যান',
+    'আমি গ্রহণ করি না',
+    'আমি সম্মত নই',
+    'আমি একমত না',
+    'আমি অসম্মত',
+    'শুধু প্রয়োজনীয় কুকি',
+    'প্রয়োজনীয় কুকি গ্রহণ করুন',
+  ],
 };
 
 const YES = {
@@ -277,6 +335,10 @@ const YES = {
   id: ['Terima semua'],
   vi: ['Đồng ý'],
   th: ['ยอมรับทั้งหมด'],
+  fa: ['بله', 'پذیرش همه', 'همه کوکی‌ها را می‌پذیرم', 'قبول می‌کنم', 'موافقم', 'پذیرش کوکی‌های غیرضروری'],
+  hi: ['हाँ', 'सभी को स्वीकार करें', 'सभी कुकीज़ स्वीकार करें और जारी रखें', 'मैं सहमत हूँ', 'अनुमति दें', 'अनावश्यक कुकीज़ स्वीकार करें'],
+  ur: ['ہاں', 'سب کو قبول کریں', 'تمام کوکیز کو قبول کریں', 'میں متفق ہوں', 'اجازت دیں', 'غیر ضروری کوکیز قبول کریں'],
+  bn: ['হ্যাঁ', 'সব গ্রহণ করুন', 'সমস্ত কুকি গ্রহণ করুন', 'সব মেনে নিন', 'আমি সম্মত', 'অনুমতি দিন', 'অপ্রয়োজনীয় কুকি গ্রহণ করুন'],
 };
 
 describe('the buttons of a banner', () => {
@@ -325,9 +387,21 @@ describe('the buttons of a banner', () => {
       'Accept non-essential cookies',
       'Accept necessary and optional cookies',
       'Accept unnecessary cookies',
+      'Accept only necessary and analytics cookies',
+      'پذیرش کوکی‌های ضروری و اختیاری',
+      'پذیرش کوکی‌های ضروری و غیرضروری',
+      'قبول کوکی‌های غیر‌ضروری',
+      'आवश्यक और वैकल्पिक कुकीज़ स्वीकार करें',
+      'केवल आवश्यक और विश्लेषणात्मक कुकीज़ स्वीकार करें',
+      'गैर-ज़रूरी कुकीज़ स्वीकार करें',
+      'ضروری اور اختیاری کوکیز قبول کریں',
+      'ضروری اور غیر ضروری کوکیز قبول کریں',
+      'প্রয়োজনীয় ও ঐচ্ছিক কুকি গ্রহণ করুন',
+      'প্রয়োজনীয় ও অপ্রয়োজনীয় কুকি গ্রহণ করুন',
     ]) {
       const found = await answersOf([label, 'Reject all'], 'We use cookies.', true);
       assert.deepEqual([found?.yes, found?.no], [label, 'Reject all'], label);
+      assert.equal((await answersOf([label, 'Reject all']))?.no, 'Reject all', label);
     }
   });
 
@@ -360,6 +434,8 @@ describe('the buttons of a banner', () => {
         'ยอมรับคำขอ',
         'Chấp nhận yêu cầu',
       ],
+      ...['پذیرش درخواست', 'अनुरोध स्वीकार करें', 'درخواست قبول کریں', 'অনুরোধ গ্রহণ করুন'],
+      ...['رد درخواست', 'अनुरोध अस्वीकार करें', 'درخواست مسترد کریں', 'অনুরোধ প্রত্যাখ্যান করুন'],
     ])
       if (await answersOf([label], about)) wrong.push(label);
     assert.deepEqual(wrong, []);
@@ -390,6 +466,7 @@ describe('the buttons of a banner', () => {
       'The cookies are sold out. Tell the kitchen?',
       ...['24 Cookies für Jana sind fertig. Abgeholt?', 'Beställning: tolv kakor till Anna.'],
       ...['Zamówienie: ciasteczka dla Anny. Gotowe?', 'クッキーのご注文があります。', '쿠키 주문이 들어왔습니다.'],
+      ...['سفارش کوکی شما آماده است.', 'कुकीज़ का ऑर्डर तैयार है।', 'کوکیز کا آرڈر تیار ہے۔', 'কুকির অর্ডার প্রস্তুত।'],
     ])
       for (const buttons of [
         ['OK', 'Later'],
@@ -412,6 +489,7 @@ describe('the buttons of a banner', () => {
       'May we count our visitors with cookies?',
       'We and our 842 partners use cookies and read data on your device.',
       'We care about your privacy. Cookies stay off until you say yes.',
+      ...['کوکی‌ها و حریم خصوصی شما', 'कुकीज़ और आपकी गोपनीयता', 'کوکیز اور آپ کی رازداری', 'কুকি ও আপনার গোপনীয়তা'],
       ...[
         'Wir und unsere 214 Partner verwenden Cookies.',
         'Nous utilisons des cookies.',
@@ -478,6 +556,8 @@ describe('the buttons of a banner', () => {
         'از کوکی‌ها استفاده می‌کنیم.',
       ],
       ...['אנו משתמשים בעוגיות', 'हम कुकीज़ का उपयोग करते हैं।', '当サイトはクッキーを使用しています。'],
+      ...['ما از كوكي‌ها استفاده می‌کنیم.', 'यह वेबसाइट कुकी का इस्तेमाल करती है।'],
+      ...['ہم کوکیز استعمال کرتے ہیں۔', 'আমরা কুকি ব্যবহার করি।'],
       ...['我们使用 Cookie 来改善体验。', '이 사이트는 쿠키를 사용합니다.', 'เว็บไซต์นี้ใช้คุกกี้'],
     ])
       if (!(await answersOf(['OK'], says))) wrong.push(says);
@@ -495,6 +575,13 @@ describe('the buttons of a banner', () => {
       no: 'Cookies ablehnen',
       more: 'Einstellungen',
     });
+    for (const [yes, no, more] of [
+      ['پذیرش همه', 'رد همه', 'تنظیمات کوکی‌ها'],
+      ['सभी स्वीकार करें', 'सभी अस्वीकार करें', 'कुकी सेटिंग'],
+      ['سب قبول کریں', 'سب مسترد کریں', 'کوکیز کی ترتیبات'],
+      ['সব গ্রহণ করুন', 'সব প্রত্যাখ্যান করুন', 'কুকি সেটিংস'],
+    ] as const)
+      assert.deepEqual(await answersOf([yes, no, more]), { yes, no, more });
   });
 
   it('says so when there is no way to say no', async () => {
@@ -525,6 +612,8 @@ describe('the buttons of a banner', () => {
     assert.equal(await answersOf(['Allow', 'Not now'], 'Would you like to hear about new bread?'), undefined);
     const letter = 'Get 10% off your first loaf. By signing up you agree to our privacy policy.';
     assert.equal(await answersOf(['Sign up', 'No thanks'], letter), undefined);
+    for (const policy of ['سیاست حفظ حریم خصوصی', 'गोपनीयता नीति', 'رازداری کی پالیسی', 'গোপনীয়তা নীতি'])
+      assert.equal(await answersOf(['OK'], `Newsletter — ${policy}`, true), undefined, policy);
     // Words that only look alike.
     assert.equal(await answersOf(['Disallowed', 'Unacceptable', 'Agreement', 'Regenerate']), undefined);
   });
@@ -566,6 +655,11 @@ describe('the buttons of a banner', () => {
       '我們重視您的隱私，請選擇您的偏好。',
       '개인정보를 소중히 생각합니다.',
       'เว็บไซต์นี้ใช้คุกกี้',
+      'حریم خصوصی شما برای ما مهم است.',
+      'हम आपकी निजता का सम्मान करते हैं।',
+      'ہم آپ کی رازداری کا احترام کرتے ہیں۔',
+      'আমরা আপনার গোপনীয়তাকে সম্মান করি।',
+      ...['تنظیمات کوکی‌ها', 'कुकी सेटिंग', 'کوکیز کی ترتیبات', 'কুকি সেটিংস'],
     ])
       if (!(await answersOf(['OK'], says, true))) wrong.push(says);
     assert.deepEqual(wrong, []);

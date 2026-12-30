@@ -233,8 +233,38 @@ export const REJECT = [
   ...['atmesti', 'atmesti visus', 'nesutinku', 'odbij', 'odbij sve', 'odbijam', 'ne prihvaćam', 'ne prihvatam'],
   ...['ne slažem se', 'zavrni', 'zavrni vse', 'ne strinjam se', 'одбиј', 'одбиј све', 'не прихватам'],
   ...['rebutja', 'rebutja-ho tot', 'no accepto'],
-  // Persian, Hindi
-  ...['نمی‌پذیرم', 'رد کردن', 'موافق نیستم', 'अस्वीकार करें', 'सभी अस्वीकार करें', 'सहमत नहीं'],
+  // Persian, Hindi, Urdu, Bengali
+  ...['نمی‌پذیرم', 'نمیپذیرم', 'رد کردن', 'رد همه', 'رد کنید', 'رد می‌کنم', 'موافق نیستم', 'قبول نمی‌کنم'],
+  ...['قبول نمیکنم', 'قبول ندارم', 'قبول نکنید', 'عدم پذیرش', 'نپذیرفتن', 'نپذیرید', 'فقط ضروری', 'فقط موارد ضروری'],
+  ...[
+    'فقط کوکی‌های ضروری',
+    'فقط کوکیهای ضروری',
+    'فقط کوکی ضروری',
+    'فقط کوکی‌های لازم',
+    'ادامه بدون پذیرش',
+    'بدون پذیرش',
+    'بدون قبول',
+    'بدون پذیرش ادامه دهید',
+    'ادامه بدون قبول کردن',
+  ],
+  ...['अस्वीकार करें', 'सभी अस्वीकार करें', 'अस्वीकार', 'स्वीकार न करें', 'स्वीकार नहीं', 'सहमत नहीं', 'असहमत'],
+  ...['अनुमति न दें', 'स्वीकार मत करें', 'केवल आवश्यक', 'केवल ज़रूरी', 'केवल जरूरी', 'केवल अनिवार्य'],
+  ...[
+    'सिर्फ़ ज़रूरी',
+    'सिर्फ़ जरूरी',
+    'सिर्फ ज़रूरी',
+    'सिर्फ जरूरी',
+    'सिर्फ आवश्यक',
+    'सिर्फ़ आवश्यक',
+    'स्वीकार किए बिना जारी रखें',
+    'बिना स्वीकार किए',
+    'बिना सहमति के',
+  ],
+  ...['مسترد کریں', 'رد کریں', 'انکار کریں', 'قبول نہ کریں', 'قبول نہیں', 'متفق نہیں', 'اجازت نہ دیں'],
+  ...['اتفاق نہیں کرتا', 'اتفاق نہیں کرتی', 'صرف ضروری', 'صرف لازمی', 'قبول کیے بغیر جاری رکھیں', 'بغیر قبول کیے'],
+  ...['প্রত্যাখ্যান করুন', 'অস্বীকার করুন', 'গ্রহণ করবেন না', 'গ্রহণ করি না', 'সম্মত নই', 'একমত নই', 'সম্মত না', 'একমত না', 'অসম্মত'],
+  ...['মেনে নেবেন না', 'অনুমতি দেবেন না', 'শুধু প্রয়োজনীয়', 'শুধুমাত্র প্রয়োজনীয়', 'কেবল প্রয়োজনীয়'],
+  ...['শুধু আবশ্যক', 'শুধুমাত্র আবশ্যক', 'শুধু অপরিহার্য', 'গ্রহণ না করে চালিয়ে যান'],
 ];
 
 /** Too short to look for them inside of other words, so they only count when they are all that a button says. */
@@ -259,6 +289,7 @@ export const PLAIN_NO = [
     'не',
   ],
   ...['لا', 'לא', 'いいえ', '不', '否', '아니요', 'tidak', 'không', 'ไม่'],
+  ...['نه', 'خیر', 'رد', 'नहीं', 'نہیں', 'না'],
 ];
 export const PLAIN_YES = [
   ...[
@@ -281,15 +312,16 @@ export const PLAIN_YES = [
     'так',
   ],
   ...['نعم', 'כן', 'はい', '是', '예', '네', 'ya', 'có', 'ใช่'],
+  ...['بله', 'हाँ', 'हां', 'ہاں', 'হ্যাঁ'],
 ];
 
 /** With one of these a yes is a no: "Accept necessary cookies". But not "Accept non-essential cookies". */
 export const NECESSARY =
-  '(?<!non[- ]?|un|in|no |nicht[- ]|niet[- ]|não |ikke |inte |nie |не |非|不)(necessary|essential|required|notwendig|erforderlich|essenziell|essentiell|nécessaire|necesari|necessari|necessári|noodzakelijk|niezbędn|nezbytn|nevyhnutn|szükséges|necesare|nödvändig|nødvendig|välttämättöm|απαραίτητ|gerekli|zorunlu|необходим|необхідн|ضروري|הכרחי|必要|必须|필수|diperlukan|cần thiết|จำเป็น)';
+  '(?<!non[- ]?|un|in|no |nicht[- ]|niet[- ]|não |ikke |inte |nie |не |非|不|غیر[- ]?|ग़?ैर[- ]?|অ)(necessary|essential|required|notwendig|erforderlich|essenziell|essentiell|nécessaire|necesari|necessari|necessári|noodzakelijk|niezbędn|nezbytn|nevyhnutn|szükséges|necesare|nödvändig|nødvendig|välttämättöm|απαραίτητ|gerekli|zorunlu|необходим|необхідн|ضروري|הכרחי|必要|必须|필수|diperlukan|cần thiết|จำเป็น|ضروری|لازم|आवश्यक|ज़?रूरी|अनिवार्य|প্রয়োজনীয়|আবশ্যক|অপরিহার্য)';
 
 /** "Accept necessary and optional cookies" is a yes, although the word for necessary is in it. */
 export const MORE_THAN_NECESSARY =
-  '(?<!no |non |not |without |keine |ohne |sans |sin |sem |senza |zonder |bez )(optional|opcional|optionn|facultati|opzional|optione|valgfri|valfri|opcjonaln|voliteln|marketing|statisti|analyti|analíti|analisi|werbung|advertis|publicit|personali[sz]|необязательн|任意|オプション|可选|可選|선택)';
+  '(?<!no |non |not |without |keine |ohne |sans |sin |sem |senza |zonder |bez )(optional|opcional|optionn|facultati|opzional|optione|valgfri|valfri|opcjonaln|voliteln|marketing|statisti|analyti|analíti|analisi|werbung|advertis|publicit|personali[sz]|необязательн|任意|オプション|可选|可選|선택|اختیاری|اضافی|تبلیغاتی|اشتہاری|تحلیلی|تجزیاتی|بازاریابی|مارکیٹنگ|غیر[- ]?(ضروری|لازم)|वैकल्पिक|अतिरिक्त|विज्ञापन|विश्लेषण|मार्केटिंग|अनावश्यक|ग़?ैर[- ]?(आवश्यक|ज़?रूरी)|ঐচ্ছিক|অতিরিক্ত|বিজ্ঞাপন|বিশ্লেষণ|মার্কেটিং|অপ্রয়োজনীয়|অনাবশ্যক)';
 
 export const ACCEPT = [
   'accept',
@@ -399,8 +431,11 @@ export const ACCEPT = [
   ...['sutinku', 'priimti', 'priimti visus', 'prihvati', 'prihvati sve', 'prihvaćam', 'prihvatam', 'slažem se'],
   ...['sprejmi', 'sprejmi vse', 'sprejmem', 'strinjam se', 'прихвати', 'прихвати све', 'прихватам'],
   ...['accepta', 'accepta-ho tot', 'accepto'],
-  // Persian, Hindi
-  ...['می‌پذیرم', 'پذیرفتن', 'موافقم', 'स्वीकार करें', 'सभी स्वीकार करें', 'सहमत'],
+  // Persian, Hindi, Urdu, Bengali
+  ...['می‌پذیرم', 'میپذیرم', 'پذیرفتن', 'پذیرش', 'بپذیرید', 'موافقم', 'قبول می‌کنم'],
+  ...['स्वीकार करें', 'सभी स्वीकार करें', 'स्वीकार', 'सहमत', 'अनुमति दें'],
+  ...['قبول کریں', 'متفق ہوں', 'اتفاق کرتا ہوں', 'اتفاق کرتی ہوں', 'اجازت دیں'],
+  ...['গ্রহণ করুন', 'গ্রহণ করি', 'মেনে নিন', 'সম্মত', 'একমত', 'অনুমতি দিন'],
 ];
 
 export const SETTINGS = [
@@ -473,11 +508,18 @@ export const SETTINGS = [
   'pengaturan',
   'cài đặt',
   'ตั้งค่า',
+  // Persian, Hindi, Urdu, Bengali
+  ...['تنظیمات', 'مدیریت کوکی‌ها', 'گزینه‌های بیشتر'],
+  ...['सेटिंग', 'सेटिंग्स', 'कुकीज़ प्रबंधित करें', 'कुकी मैनेज करें', 'ज़्यादा विकल्प'],
+  ...['ترتیبات', 'سیٹنگز', 'ترجیحات', 'کوکیز کا نظم کریں', 'مزید اختیارات'],
+  ...['সেটিংস', 'কুকি পরিচালনা করুন', 'আরও বিকল্প'],
 ];
 
+// Persian and Urdu also use the kaf and yeh of Arabic keyboards.
+const PERSIAN_URDU_COOKIE = '[کك]و[کك][یي]';
+
 /** What the banner of a well-known consent tool can be about. */
-export const TOPIC =
-  'cookie|consent|gdpr|ccpa|privacy|tracking|datenschutz|privatsphäre|einwilligung|confidentialit|vie privée|privacidad|privacidade|riservatezza|ciastecz|sütik|eväste|informasjonskapsler|informationskapslar|kakor|sušenk|çerez|файл|куки|бисквитк|クッキー|쿠키|개인정보|隐私|隱私|ملفات تعريف|الخصوصية|עוגיות|คุกกี้';
+export const TOPIC = `cookie|consent|gdpr|ccpa|privacy|tracking|datenschutz|privatsphäre|einwilligung|confidentialit|vie privée|privacidad|privacidade|riservatezza|ciastecz|sütik|eväste|informasjonskapsler|informationskapslar|kakor|sušenk|çerez|файл|куки|бисквитк|クッキー|쿠키|개인정보|隐私|隱私|ملفات تعريف|الخصوصية|עוגיות|คุกกี้|${PERSIAN_URDU_COOKIE}|حریم خصوصی|رضایت|कुकी|गोपनीयता|निजता|सहमति|رازداری|رضامندی|কুকি|গোপনীয়তা|সম্মতি`;
 
 /** What nobody can eat. A box with one of these is about data, whoever made it. */
 const DATA = [
@@ -493,7 +535,7 @@ const DATA = [
 /** Bakeries sell these as well. */
 export const COOKIE = `(${[
   ...['cookie', 'ciastecz', 'süti', 'kakor', 'sušenk', 'piškot', 'kolači[ćk]', 'küpsis', 'galetes', 'çerez'],
-  ...['μπισκότ', 'бисквитк', 'колачић', 'كوكيز', 'کوکی', 'עוגיות', 'कुकी', 'কুকি', 'クッキー', '쿠키', 'คุกกี้'],
+  ...['μπισκότ', 'бисквитк', 'колачић', PERSIAN_URDU_COOKIE, 'עוגיות', 'कुकी', 'কুকি', 'クッキー', '쿠키', 'คุกกี้'],
 ].join('|')})`;
 
 /** Every word for it that can stand on a button. */
@@ -510,7 +552,7 @@ const USE = `(${[
   ...['gebruik', 'używa', 'korzyst', 'stosuje', 'použív', 'používa', 'využív', 'használ', 'folos'],
   ...['använd', 'bruk', 'bruger', 'benytt', 'anvend', 'käyt', 'χρησιμοπο', 'kullan', 'использу', 'применя'],
   ...['використов', 'използва', 'корист', 'korist', 'upotreb', 'uporablj', 'naudo', 'izmanto', 'kasuta'],
-  ...['نستخدم', 'يستخدم', 'استخدام', 'استفاده', 'משתמש', 'שימוש', 'उपयोग', 'इस्तेमाल', 'प्रयोग', 'ব্যবহার'],
+  ...['نستخدم', 'يستخدم', 'استخدام', 'استفاده', 'משתמש', 'שימוש', 'उपयोग', 'इस्तेमाल', 'प्रयोग', 'استعمال', 'ব্যবহার'],
   ...['使用', '利用', '사용', '이용', 'ใช้', 'gunakan', 'sử dụng', 'dùng'],
 ].join('|')})`;
 
@@ -534,6 +576,7 @@ export const COOKIES = `(${[
 export const PRIVACY = [
   ...['consent', 'gdpr', 'ccpa', 'privacy', 'datenschutz', 'privatsphäre', 'einwilligung', 'confidentialit'],
   ...['vie privée', 'privacidad', 'riservatezza', 'browsing', 'web traffic', 'analytics'],
+  ...['حریم خصوصی', 'رضایت', 'गोपनीयता', 'निजता', 'सहमति', 'رازداری', 'رضامندی', 'গোপনীয়তা', 'সম্মতি'],
 ].join('|');
 
 /** Nobody counts cookies or asks for money in a banner of their own making. */
@@ -625,6 +668,7 @@ export const FOOD = [
     'naročil',
     'طلب',
     'سفارش',
+    'آرڈر',
     'הזמנ',
     'ऑर्डर',
     'অর্ডার',
@@ -798,7 +842,7 @@ export const GLUE = [
   ...['файлы', 'файлов', 'і', 'й', 'та', 'або', 'з', 'усі', 'усе', 'ці', 'закрити', 'продовжити', 'зберегти'],
   ...['підтвердити', 'вибір', 'вибрані', 'додаткові', 'файли', 'файлів', 'всички', 'затвори', 'продължи', 'запази'],
   ...['избраните', 'све', 'сви', 'настави'],
-  // Arabic, Persian, Hebrew, Hindi
+  // Arabic, Persian, Hebrew, Hindi, Urdu, Bengali
   ...['و', 'كل', 'جميع', 'أنا', 'ملفات', 'تعريف', 'الارتباط', 'إغلاق', 'وإغلاق', 'متابعة', 'ومتابعة', 'حفظ', 'الموقع'],
   ...[
     'المحددة',
@@ -817,6 +861,14 @@ export const GLUE = [
     'אני',
   ],
   ...['סגור', 'וסגור', 'המשך', 'והמשך', 'שמור', 'הבחירה', 'שלי', 'और', 'को', 'के', 'की', 'मैं', 'हूँ', 'बंद', 'जारी', 'रखें'],
+  ...['را', 'های', 'تمام', 'من', 'با', 'استفاده', 'از', 'غیر', 'غیرضروری'],
+  ...['اختیاری', 'اضافی', 'تبلیغاتی', 'تحلیلی', 'بازاریابی'],
+  ...['सब', 'का', 'से', 'हूं', 'करता', 'करती', 'उपयोग', 'इस्तेमाल', 'वैकल्पिक', 'अतिरिक्त', 'विज्ञापन', 'विश्लेषणात्मक'],
+  ...['गैर', 'ग़ैर', 'अनावश्यक', 'मार्केटिंग'],
+  ...['سب', 'سبھی', 'کو', 'کی', 'کا', 'میں', 'ہوں', 'اور', 'استعمال', 'جاری', 'رکھیں'],
+  ...['اشتہاری', 'تجزیاتی', 'مارکیٹنگ'],
+  ...['সব', 'সকল', 'সমস্ত', 'সবকটি', 'সবগুলি', 'সবগুলো', 'আমি', 'ও', 'এবং', 'ব্যবহার', 'ঐচ্ছিক', 'অতিরিক্ত', 'বিজ্ঞাপন'],
+  ...['অপ্রয়োজনীয়', 'অনাবশ্যক', 'মার্কেটিং'],
   // South-East Asia
   ...['dan', 'saya', 'yang', 'tutup', 'lanjutkan', 'simpan', 'pilihan', 'dipilih', 'gunakan', 'situs', 'ini'],
   ...[
@@ -920,7 +972,7 @@ export const GLUE = [
 
 /** Every newsletter form links to one of these. That alone does not make it a cookie banner. */
 export const POLICY =
-  'privacy (policy|notice|statement)|privacy(beleid|verklaring)|datenschutz(erklärung|hinweis|bestimmung)\\p{L}*|politique de confidentialité|política de privacidade?|informativa sulla privacy|隐私政策|隱私(權)?政策|سياسة الخصوصية';
+  'privacy (policy|notice|statement)|privacy(beleid|verklaring)|datenschutz(erklärung|hinweis|bestimmung)\\p{L}*|politique de confidentialité|política de privacidade?|informativa sulla privacy|隐私政策|隱私(權)?政策|سياسة الخصوصية|سیاست (حفظ )?حریم خصوصی|(गोपनीयता|निजता) नीति|رازداری کی پالیسی|গোপনীয়তা নীতি';
 
 /** Containers of widespread consent tools. */
 export const KNOWN_BANNERS = [
