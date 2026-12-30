@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "12strangers",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Sends 12 strangers to your site, fixes what turned them away, and sends them again.",
   "author": { "name": "12 Strangers contributors" },
   "homepage": "https://github.com/12strangers/12strangers#readme",

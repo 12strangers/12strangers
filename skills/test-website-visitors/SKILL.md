@@ -4,7 +4,7 @@ description: Runs 12 Strangers against a website or a local build and fixes what
 license: MIT
 compatibility: Needs Node.js 22.18 or newer and Chrome or Edge.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Test a website with 12 strangers

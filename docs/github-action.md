@@ -34,7 +34,7 @@ jobs:
       # Build your site and start it. Change these two lines to fit your project.
       - run: npm ci && npm run build
       - run: npm start &
-      - uses: 12strangers/12strangers@v0.1.0
+      - uses: 12strangers/12strangers@v0.1.1
         id: strangers
         with:
           url: http://localhost:3000
@@ -58,7 +58,7 @@ If your build makes a folder with an `index.html`, you need no server:
 
 ```yaml
 - run: npm ci && npm run build
-- uses: 12strangers/12strangers@v0.1.0
+- uses: 12strangers/12strangers@v0.1.1
   with:
     url: ./dist
 ```
@@ -66,7 +66,7 @@ If your build makes a folder with an `index.html`, you need no server:
 ## Several pages
 
 ```yaml
-- uses: 12strangers/12strangers@v0.1.0
+- uses: 12strangers/12strangers@v0.1.1
   with:
     url: |
       http://localhost:3000
@@ -112,7 +112,7 @@ npx 12strangers http://localhost:3000 --baseline 12strangers-baseline.json --upd
 ```
 
 ```yaml
-- uses: 12strangers/12strangers@v0.1.0
+- uses: 12strangers/12strangers@v0.1.1
   with:
     url: http://localhost:3000
     wait: 60

@@ -1,7 +1,7 @@
 {
   "name": "12strangers",
   "displayName": "12 Strangers",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Sends 12 strangers to your site, fixes what turned them away, and sends them again.",
   "author": { "name": "12 Strangers contributors" },
   "homepage": "https://github.com/12strangers/12strangers#readme",

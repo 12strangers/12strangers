@@ -6,6 +6,8 @@ The ids of rules and strangers, the options, the exit codes and the shape of `re
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-30
+
 Most of these came out of a review by Codex before the launch.
 
 ### Changed
@@ -58,5 +60,6 @@ The first version.
 - A baseline for problems that are already known, a config file, and strangers of your own with `defineStranger`.
 - A GitHub Action, and a skill for Claude Code, Codex and other coding agents.
 
-[Unreleased]: https://github.com/12strangers/12strangers/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/12strangers/12strangers/releases/tag/v0.1.0
+[Unreleased]: https://github.com/12strangers/12strangers/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/12strangers/12strangers/releases/tag/v0.1.1
+[0.1.0]: https://www.npmjs.com/package/12strangers/v/0.1.0

@@ -101,7 +101,7 @@ Then ask: "Send 12 strangers to my local site and fix what turns them away." The
 `npx 12strangers init` writes a GitHub workflow for you. The part that matters:
 
 ```yaml
-- uses: 12strangers/12strangers@v0.1.0
+- uses: 12strangers/12strangers@v0.1.1
   with:
     url: http://localhost:3000
     wait: 60
