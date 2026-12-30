@@ -1,0 +1,30 @@
+# GitHub has few of these computers, and sometimes none is free for hours. In ci.yml that made
+# a change look broken that was fine. So macOS is tested once a week, and by hand before a release.
+name: macOS
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: Unit tests and real visits, Node 22.18
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.18'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:unit
+      - run: npm run dev -- doctor
+      # The program from start to end, as people type it. The other browser tests only run on Linux.
+      - run: node scripts/test.mjs e2e command-line

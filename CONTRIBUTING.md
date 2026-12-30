@@ -57,7 +57,7 @@ By contributing you agree that your work is published under the [MIT license](LI
 
 1. Write the changes into [CHANGELOG](CHANGELOG.md).
 2. Change the version in `package.json` and `src/version.ts`, then run `npm install --package-lock-only` and `npm run docs`. That updates the lock file, the manifests and every install snippet.
-3. Run `npm run check` and commit.
+3. Run `npm run check` and commit. Then start the workflow `macos.yml` by hand on GitHub, because the other checks do not run on macOS.
 4. Tag the commit with `v` and the version, for example `v0.1.1`, and push the tag. The workflow `publish.yml` makes sure that the tag and `package.json` agree, runs `npm run check` once more, and sends the package to npm.
 5. Publish a GitHub release for the tag, so that people hear about it.
 

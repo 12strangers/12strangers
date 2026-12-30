@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS runs them below, in "Real visits".
+        # macOS has its own workflow, macos.yml.
         os: [ubuntu-latest, windows-latest]
         node: ['22.18', '24']
     steps:
@@ -75,13 +75,9 @@ jobs:
           PART: ${{ matrix.part }}
 
   elsewhere:
-    name: Real visits, ${{ matrix.os }}, Node 22.18
-    runs-on: ${{ matrix.os }}
+    name: Real visits, windows-latest, Node 22.18
+    runs-on: windows-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -92,9 +88,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run dev -- doctor
-      # GitHub has few of these computers, and one that never comes makes the whole run fail. So one does it all.
-      - if: runner.os == 'macOS'
-        run: npm run test:unit
       # The program from start to end, as people type it. The other browser tests only run on Linux.
       - run: node scripts/test.mjs e2e command-line
 
