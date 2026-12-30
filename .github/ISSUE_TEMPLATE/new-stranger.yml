@@ -1,0 +1,43 @@
+name: An idea for a stranger
+description: A situation that people are really in, and that breaks pages.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        There are twelve, and that is the name. So a good idea often becomes a new rule for one of the twelve, an example in the docs, or a stranger that you bring along yourself. [Your own stranger](https://github.com/12strangers/12strangers/blob/main/docs/your-own-stranger.md) shows how.
+  - type: textarea
+    id: situation
+    attributes:
+      label: Who are they, and what is their situation?
+      description: One or two sentences, for example "They read with large letters, because they set their browser to 24 pixels."
+    validations:
+      required: true
+  - type: textarea
+    id: breaks
+    attributes:
+      label: What breaks for them?
+      description: A real example is worth more than a general one.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: How do you know that they exist?
+      description: Your own experience counts. A source with a number is great, but not required.
+    validations:
+      required: true
+  - type: textarea
+    id: staging
+    attributes:
+      label: How could a browser get into this situation?
+      description: A setting, a blocked address, an extension, a slower connection. If you do not know, leave it empty.
+    validations:
+      required: false
+  - type: textarea
+    id: fix
+    attributes:
+      label: What would a page have to do differently?
+      description: A finding without a fix is only bad news.
+    validations:
+      required: false

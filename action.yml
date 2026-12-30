@@ -1,0 +1,73 @@
+name: 12 Strangers
+description: Send 12 strangers to your site and see who couldn't get in.
+author: 12 Strangers contributors
+branding:
+  icon: eye
+  color: yellow
+
+inputs:
+  url:
+    description: Addresses or folders to visit, one per line. For example http://localhost:3000 or ./dist
+    required: true
+  only:
+    description: Send only these strangers, separated by commas. For example blocker,tabber
+    default: ''
+  skip:
+    description: Leave these strangers at home, separated by commas
+    default: ''
+  ignore:
+    description: Rules that should not be reported, separated by commas
+    default: ''
+  fail-on:
+    description: 'When the step fails: turned-away, struggled or never'
+    default: turned-away
+  baseline:
+    description: File with findings that are already known
+    default: ''
+  wait:
+    description: Seconds to wait for a local server to come up
+    default: ''
+  config:
+    description: Config file, when it is not in the root of the repository
+    default: ''
+  out:
+    description: Folder for the report
+    default: 12strangers-report
+  summary:
+    description: 'Write the result into the job summary: true or false'
+    default: 'true'
+
+outputs:
+  report:
+    description: Folder with the report, for actions/upload-artifact
+    value: ${{ steps.visit.outputs.report }}
+  result:
+    description: 'fine, findings, or untested'
+    value: ${{ steps.visit.outputs.result }}
+
+runs:
+  using: composite
+  steps:
+    # The action runs its own source at the version you picked, with one dependency from its lock file.
+    - name: Get ready
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error
+
+    # Inputs arrive as environment variables, so nothing in them can become part of the script.
+    - name: Send 12 strangers
+      id: visit
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_ONLY: ${{ inputs.only }}
+        INPUT_SKIP: ${{ inputs.skip }}
+        INPUT_IGNORE: ${{ inputs.ignore }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_WAIT: ${{ inputs.wait }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_OUT: ${{ inputs.out }}
+        INPUT_SUMMARY: ${{ inputs.summary }}
+      run: bash "$ACTION_PATH/scripts/action.sh"

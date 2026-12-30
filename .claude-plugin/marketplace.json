@@ -1,0 +1,14 @@
+{
+  "name": "12strangers",
+  "description": "Send 12 strangers to your site and see who couldn't get in.",
+  "owner": { "name": "12strangers" },
+  "plugins": [
+    {
+      "name": "12strangers",
+      "source": "./",
+      "description": "Sends 12 strangers to your site, fixes what turned them away, and sends them again.",
+      "category": "testing",
+      "keywords": ["accessibility", "testing", "website"]
+    }
+  ]
+}

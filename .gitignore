@@ -1,0 +1,10 @@
+node_modules/
+dist/
+site-dist/
+*.tgz
+.DS_Store
+12strangers-report/
+test/.tmp/
+.env
+.env.*
+storage-state*.json

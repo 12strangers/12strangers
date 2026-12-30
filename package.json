@@ -1,0 +1,78 @@
+{
+  "name": "12strangers",
+  "version": "0.1.0",
+  "description": "It works for you. Send 12 strangers to your site and see who couldn't get in: ad blockers, browser translation, keyboard only, screen readers, slow phones, AI assistants and more. No AI, no account, no config.",
+  "keywords": [
+    "testing",
+    "accessibility",
+    "a11y",
+    "website",
+    "cli",
+    "adblock",
+    "i18n",
+    "keyboard",
+    "screen-reader",
+    "cookie-consent",
+    "playwright",
+    "github-action",
+    "codex",
+    "claude-code",
+    "agent-skill"
+  ],
+  "homepage": "https://github.com/12strangers/12strangers#readme",
+  "bugs": "https://github.com/12strangers/12strangers/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/12strangers/12strangers.git"
+  },
+  "license": "MIT",
+  "author": "12 Strangers contributors",
+  "type": "module",
+  "bin": {
+    "12strangers": "dist/cli/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./report.schema.json": "./docs/report.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "demo",
+    "docs/report.schema.json",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "npm run lint && npm run typecheck && npm run docs:check && npm test",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit && tsc -p test",
+    "test": "node scripts/test.mjs",
+    "test:unit": "node scripts/test.mjs unit",
+    "test:e2e": "node scripts/test.mjs e2e",
+    "docs": "node scripts/docs.mjs",
+    "docs:check": "node scripts/docs.mjs --check",
+    "site": "node scripts/site.mjs",
+    "set-repo": "node scripts/set-repo.mjs",
+    "dev": "node src/cli/main.ts",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2"
+  }
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A question
+    url: https://github.com/12strangers/12strangers/blob/main/docs/faq.md
+    about: The questions and answers cover most of what people ask.
+  - name: A security problem
+    url: https://github.com/12strangers/12strangers/security/advisories/new
+    about: Please report it in private, and not in an issue.

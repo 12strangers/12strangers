@@ -1,0 +1,285 @@
+<!doctype html>
+<!--
+  Crumb, repaired. The same shop as in ../broken.
+  Every repair is marked "Fix", with the number of the stranger it lets in:
+  1 Translator, 2 Blocker, 3 Decliner, 4 Tabber, 5 Listener, 6 Magnifier, 7 Old Phone,
+  8 Assistant, 9 Firewalled, 10 Night Owl, 11 Calm One, 12 Real Name.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crumb: fresh bread at your door by noon</title>
+    <meta name="description" content="A small bakery on Harbor Street. Sourdough, rye, and sweet breads, baked from Tuesday to Saturday, packed in a pink box, and at your door by noon.">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <!-- Fix 9: no font from another company's server, so nobody waits for one. -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Fix 7: a few kilobytes of script, and "defer" keeps them out of the way. -->
+    <script src="app.js" defer></script>
+  </head>
+  <!-- Fix 8: everything worth reading is in this file. JavaScript only adds comfort. -->
+  <body>
+    <header class="top" id="top">
+      <a class="logo" href="#top"><img src="pictures/crumb.svg" alt="Crumb" width="346" height="110"></a>
+      <nav class="menu" aria-label="Main">
+        <a href="#breads">Breads</a>
+        <a href="#week">This week</a>
+        <a href="#questions">Questions</a>
+      </nav>
+      <div class="basket">
+        <!-- Fix 5: role="status" reads every change out loud. -->
+        <p class="basket-text" id="basket-text" role="status">Your basket is empty</p>
+        <button type="button" class="basket-button" aria-expanded="false" aria-controls="basket">
+          <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path d="M3 11h22l-2.4 13H5.4zM8 11l4-8M20 11l-4-8M10.5 15v5M14 15v5M17.5 15v5"/></svg>
+          <!-- Fix 5: an icon is not a name. -->
+          <span class="for-ears">Basket</span>
+        </button>
+        <span class="basket-count" id="basket-count" aria-hidden="true">0</span>
+      </div>
+    </header>
+
+    <section class="basket-panel" id="basket" aria-label="Basket" hidden>
+      <ul id="basket-list">
+        <li>Nothing in here yet. The country loaf is a good place to start.</li>
+      </ul>
+    </section>
+
+    <main>
+      <section class="hero">
+        <div class="hero-text">
+          <h1>
+            Baked at four.<br>
+            Boxed at six.<br>
+            At your door by noon.
+          </h1>
+          <p class="lead">Crumb is two bakers and one oven on Harbor Street. We pack every loaf while the crust still crackles, and the van leaves at seven.</p>
+          <p class="offer"><strong id="offer">Country loaf</strong> 2 lb, $9.00</p>
+          <div class="actions">
+            <button type="button" class="button" data-name="Country loaf" data-cents="900" aria-describedby="offer">Add to basket</button>
+            <button type="button" class="button quiet" aria-expanded="false" aria-controls="delivery" data-track="Delivery times">Show delivery times</button>
+          </div>
+          <div class="delivery" id="delivery" hidden>
+            <dl>
+              <dt>Harbor district</dt>
+              <dd>7 to 9 a.m.</dd>
+              <dt>The rest of the city</dt>
+              <dd>9 to 11 a.m.</dd>
+              <dt>Up to 40 miles out</dt>
+              <dd>by noon</dd>
+            </dl>
+            <p>No van on Sundays and Mondays. Order by 9 p.m. for the next morning.</p>
+          </div>
+        </div>
+        <!-- Fix 7: 60 kilobytes instead of 6 megabytes. The same picture, saved at the size it is shown. -->
+        <img class="hero-picture" src="pictures/hero.jpg" alt="A round country loaf with a wheat ear cut into its crust, in tissue paper in an open pink box" width="900" height="840">
+      </section>
+
+      <section class="today">
+        <h2>Fresh today</h2>
+        <ul>
+          <li>Country loaf at 4:40</li>
+          <li>Seeded batard at 5:05</li>
+          <li>Dark rye at 5:20</li>
+          <li>Cinnamon rolls at 5:45</li>
+        </ul>
+      </section>
+
+      <section class="breads" id="breads">
+        <h2>Nine breads. That’s the whole list.</h2>
+        <fieldset class="kinds" aria-label="Kinds of bread">
+          <button type="button" aria-pressed="true" data-shelf="sourdough">Sourdough</button>
+          <button type="button" aria-pressed="false" data-shelf="rye">Rye</button>
+          <button type="button" aria-pressed="false" data-shelf="sweet">Sweet</button>
+        </fieldset>
+
+        <!-- Fix 5: each picture says what is on it, not what the camera called the file. -->
+        <ul class="shelf" id="sourdough">
+          <li class="bread">
+            <img src="pictures/country-loaf.svg" alt="Round loaf with rings of flour and a wheat ear cut into the crust" width="320" height="320">
+            <h3 id="country-loaf">Country loaf</h3>
+            <p class="price">$9.00</p>
+            <p>Wheat with a little rye, a thick crust, and an open crumb. Good for four days, then good for toast.</p>
+            <p class="small">2 lb. Contains wheat and rye.</p>
+            <button type="button" class="button quiet" data-name="Country loaf" data-cents="900" aria-describedby="country-loaf">Add to basket</button>
+          </li>
+          <li class="bread">
+            <img src="pictures/seeded-batard.svg" alt="Oval loaf covered in seeds, with one long cut" width="320" height="320">
+            <h3 id="seeded-batard">Seeded batard</h3>
+            <p class="price">$9.50</p>
+            <p>Rolled in sesame, sunflower, and flax before it goes in. The seeds toast while the bread bakes.</p>
+            <p class="small">1.5 lb. Contains wheat and sesame.</p>
+            <button type="button" class="button quiet" data-name="Seeded batard" data-cents="950" aria-describedby="seeded-batard">Add to basket</button>
+          </li>
+          <li class="bread">
+            <img src="pictures/baguettes.svg" alt="Two baguettes side by side" width="320" height="320">
+            <h3 id="baguettes">Baguettes</h3>
+            <p class="price">$7.00</p>
+            <p>Two to a bag. Sharp crust, soft middle. Eat them the day they arrive, which is rarely a problem.</p>
+            <p class="small">Two, 9 oz each. Contains wheat.</p>
+            <button type="button" class="button quiet" data-name="Baguettes" data-cents="700" aria-describedby="baguettes">Add to basket</button>
+          </li>
+        </ul>
+
+        <ul class="shelf" id="rye" hidden>
+          <li class="bread">
+            <img src="pictures/dark-rye.svg" alt="Dark square loaf with seeds on top and two slices in front" width="320" height="320" loading="lazy">
+            <h3 id="dark-rye">Dark rye</h3>
+            <p class="price">$10.00</p>
+            <p>Dense, a little sour, and happiest in thin slices. Better on the second day than on the first.</p>
+            <p class="small">2 lb. Contains rye.</p>
+            <button type="button" class="button quiet" data-name="Dark rye" data-cents="1000" aria-describedby="dark-rye">Add to basket</button>
+          </li>
+          <li class="bread">
+            <img src="pictures/caraway-rye.svg" alt="Oval brown loaf with caraway seeds and three cuts" width="320" height="320" loading="lazy">
+            <h3 id="caraway-rye">Caraway rye</h3>
+            <p class="price">$9.00</p>
+            <p>Half rye, half wheat, with caraway all the way through. It has been waiting for mustard.</p>
+            <p class="small">1.5 lb. Contains rye and wheat.</p>
+            <button type="button" class="button quiet" data-name="Caraway rye" data-cents="900" aria-describedby="caraway-rye">Add to basket</button>
+          </li>
+          <li class="bread">
+            <img src="pictures/crispbread.svg" alt="A wheel of crispbread with a hole in the middle and one piece broken off" width="320" height="320" loading="lazy">
+            <h3 id="crispbread">Crispbread</h3>
+            <p class="price">$6.50</p>
+            <p>One big wheel, baked until it snaps. Keeps for months if nobody finds it.</p>
+            <p class="small">10 oz. Contains rye.</p>
+            <button type="button" class="button quiet" data-name="Crispbread" data-cents="650" aria-describedby="crispbread">Add to basket</button>
+          </li>
+        </ul>
+
+        <ul class="shelf" id="sweet" hidden>
+          <li class="bread">
+            <img src="pictures/cardamom-knots.svg" alt="Four knotted buns with pearl sugar" width="320" height="320" loading="lazy">
+            <h3 id="cardamom-knots">Cardamom knots</h3>
+            <p class="price">$11.00</p>
+            <p>Four soft knots with cardamom butter and pearl sugar. Five minutes in a warm oven brings them back.</p>
+            <p class="small">Four. Contains wheat, milk, and egg.</p>
+            <button type="button" class="button quiet" data-name="Cardamom knots" data-cents="1100" aria-describedby="cardamom-knots">Add to basket</button>
+          </li>
+          <li class="bread">
+            <img src="pictures/cinnamon-rolls.svg" alt="Seven cinnamon rolls in a round tin, with icing" width="320" height="320" loading="lazy">
+            <h3 id="cinnamon-rolls">Cinnamon rolls</h3>
+            <p class="price">$14.00</p>
+            <p>Seven in a round tin, stuck together on purpose. The one in the middle is the best one.</p>
+            <p class="small">Seven. Contains wheat, milk, and egg.</p>
+            <button type="button" class="button quiet" data-name="Cinnamon rolls" data-cents="1400" aria-describedby="cinnamon-rolls">Add to basket</button>
+          </li>
+          <li class="bread">
+            <img src="pictures/braided-brioche.svg" alt="A shiny braided loaf" width="320" height="320" loading="lazy">
+            <h3 id="braided-brioche">Braided brioche</h3>
+            <p class="price">$12.00</p>
+            <p>Butter, eggs, and patience. What is left on Sunday makes the best French toast of the week.</p>
+            <p class="small">1.5 lb. Contains wheat, milk, and egg.</p>
+            <button type="button" class="button quiet" data-name="Braided brioche" data-cents="1200" aria-describedby="braided-brioche">Add to basket</button>
+          </li>
+        </ul>
+      </section>
+
+      <section class="plan" id="week">
+        <div class="plan-text">
+          <h2>This week</h2>
+          <p>The country loaf, every day. The other eight take turns.</p>
+          <p>Sundays and Mondays the oven rests, and so do we.</p>
+        </div>
+        <ol class="week">
+          <li>
+            <h3>Tuesday</h3>
+            <p>Baguettes</p>
+            <p>Crispbread</p>
+            <p>Cardamom knots</p>
+          </li>
+          <li>
+            <h3>Wednesday</h3>
+            <p>Caraway rye</p>
+            <p>Baguettes</p>
+            <p>Braided brioche</p>
+          </li>
+          <li>
+            <h3>Thursday</h3>
+            <p>Dark rye</p>
+            <p>Seeded batard</p>
+            <p>Cardamom knots</p>
+          </li>
+          <li>
+            <h3>Friday</h3>
+            <p>Seeded batard</p>
+            <p>Dark rye</p>
+            <p>Cinnamon rolls</p>
+          </li>
+          <li>
+            <h3>Saturday</h3>
+            <p>All nine, until they are gone</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="notes">
+        <h2>Notes from the empty boxes</h2>
+        <p>Send the box back and we use it again. Some people write on the lid first.</p>
+        <div class="note-row">
+          <figure class="note">
+            <blockquote>The dark rye came while I was out, so my neighbor signed for it. We are now down to half a loaf.</blockquote>
+            <figcaption>Noor, Mill Street</figcaption>
+          </figure>
+          <figure class="note">
+            <blockquote>I ordered one country loaf in March, to try it. I have not bought bread anywhere else since.</blockquote>
+            <figcaption>Daniel, two streets over</figcaption>
+          </figure>
+          <figure class="note">
+            <blockquote>The brioche came out a little dark last week. You told me before I opened the box, and sent another one. That is why I stay.</blockquote>
+            <figcaption>Mireille, every Wednesday</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <div class="last">
+        <section class="questions" id="questions">
+          <h2>Questions</h2>
+          <!-- Fix 4: real buttons. The Tab key finds them, Enter and Space press them. -->
+          <h3><button type="button" class="question" aria-expanded="false" aria-controls="abroad">Do you ship abroad?</button></h3>
+          <p class="answer" id="abroad" hidden>Not yet. Bread is at its best for a day or two, and the mail is not that fast. The crispbread travels well, so that one goes anywhere in the country.</p>
+          <h3><button type="button" class="question" aria-expanded="false" aria-controls="freeze">Can I freeze it?</button></h3>
+          <p class="answer" id="freeze" hidden>Yes. Slice it the day it arrives, freeze the slices flat, and toast them straight from the freezer.</p>
+          <h3><button type="button" class="question" aria-expanded="false" aria-controls="not-home">What if I’m not home?</button></h3>
+          <p class="answer" id="not-home" hidden>Tell us where the box may wait. It keeps the crust crisp until evening, and so far the twine has held against every dog on the route.</p>
+        </section>
+
+        <section class="notice">
+          <h2>Tell me when it’s baked</h2>
+          <p>Leave your name and we write on the morning your bread comes out. One email, and then we leave you alone.</p>
+          <form id="notice" method="post" action="/order-notice">
+            <!-- Fix 12: no pattern. A name is whatever its owner says it is. -->
+            <label for="name">Your name</label>
+            <input id="name" name="name" autocomplete="name" required>
+            <!-- Fix 5: a label that belongs to the field. Fix 12: the browser already knows what an email address is. -->
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+            <button type="submit" class="button">Put me on the list</button>
+            <p id="notice-done" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <p>
+        <strong>Crumb</strong><br>
+        12 Harbor Street
+      </p>
+      <p>Open Tuesday to Saturday, from 7 a.m. until the shelves are empty</p>
+      <p>
+        555-0142<br>
+        hello@crumb.example
+      </p>
+      <p>Crumb is a made-up bakery, so nothing you order will arrive. Sorry.</p>
+    </footer>
+
+    <section class="cookies" id="cookies" aria-label="Cookies" hidden>
+      <p><strong>Cookies, but the other kind.</strong> They tell us which breads people look at, through Google, Facebook, and Hotjar.</p>
+      <div class="actions">
+        <button type="button" class="button quiet" data-cookies="yes">Accept all</button>
+        <button type="button" class="button quiet" data-cookies="no">Reject all</button>
+      </div>
+    </section>
+  </body>
+</html>

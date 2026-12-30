@@ -1,0 +1,13 @@
+{
+  "name": "12strangers",
+  "displayName": "12 Strangers",
+  "version": "0.1.0",
+  "description": "Sends 12 strangers to your site, fixes what turned them away, and sends them again.",
+  "author": { "name": "12 Strangers contributors" },
+  "homepage": "https://github.com/12strangers/12strangers#readme",
+  "repository": "https://github.com/12strangers/12strangers",
+  "documentationUrl": "https://github.com/12strangers/12strangers/blob/main/docs/coding-agents.md",
+  "supportUrl": "https://github.com/12strangers/12strangers/issues",
+  "license": "MIT",
+  "keywords": ["accessibility", "testing", "website"]
+}

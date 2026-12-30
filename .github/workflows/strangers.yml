@@ -1,0 +1,41 @@
+# Our own action, as an example and as a test: our page has to let everybody in.
+name: 12 Strangers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strangers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run site
+      # In your repository, this line is "uses: 12strangers/12strangers@" and a version.
+      - uses: ./
+        id: strangers
+        with:
+          url: ./site-dist
+          fail-on: struggled
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.strangers.outputs.report }}
+        with:
+          name: 12strangers-report
+          path: ${{ steps.strangers.outputs.report }}
+          retention-days: 7

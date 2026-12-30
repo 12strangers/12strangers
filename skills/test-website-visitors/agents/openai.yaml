@@ -1,0 +1,4 @@
+interface:
+  display_name: "12 Strangers"
+  short_description: "See who couldn't get into your site, and why."
+  default_prompt: "Run $test-website-visitors on my local site and fix what turns visitors away."

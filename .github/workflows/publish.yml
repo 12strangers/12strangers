@@ -1,0 +1,51 @@
+# Sends a new version to npm when a tag such as v0.1.1 is pushed.
+# There is no token: npm trusts this file, this repository and the environment "npm".
+# npm calls that trusted publishing. CONTRIBUTING.md says how it was set up.
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # All tests one after the other, in contrast to ci.yml.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: The tag has to be the version in package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run check
+
+  npm:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # lets npm check that this workflow is the trusted publisher
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24 # its npm is new enough for trusted publishing, the npm of Node 22 is not
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      # Builds dist first, because of "prepack" in package.json. The very first version is
+      # published by hand and gets its tag afterwards, so there is nothing left to do for it.
+      - run: test -n "$(npm view "12strangers@${GITHUB_REF_NAME#v}" version)" || npm publish

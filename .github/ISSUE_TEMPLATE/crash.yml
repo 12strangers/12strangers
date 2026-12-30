@@ -1,0 +1,51 @@
+name: A crash or a strange message
+description: The tool stopped, got stuck, or said something that makes no sense.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sorry about that. **Please look through the output before you paste it.** It can contain addresses and text from the page, and everything you write here is public.
+  - type: input
+    id: command
+    attributes:
+      label: The command
+      placeholder: npx 12strangers http://localhost:3000 --only blocker
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What it says
+      description: Run it once more with the environment variable `DEBUG=12strangers`. Then it says much more. The last 50 lines are enough.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: false
+  - type: textarea
+    id: page
+    attributes:
+      label: The page
+      description: If it only happens with one page, the address or a small HTML file helps.
+    validations:
+      required: false
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Your computer
+      description: The output of `npx 12strangers doctor`.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send it
+      options:
+        - label: I looked through everything I paste or attach here. There is nothing in it that others should not see, such as names, addresses, passwords or pages behind a login.
+          required: true

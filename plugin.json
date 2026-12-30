@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "12strangers",
+  "version": "0.1.0",
+  "description": "Sends 12 strangers to your site, fixes what turned them away, and sends them again.",
+  "author": { "name": "12 Strangers contributors" },
+  "homepage": "https://github.com/12strangers/12strangers#readme",
+  "repository": "https://github.com/12strangers/12strangers",
+  "license": "MIT",
+  "keywords": ["accessibility", "testing", "website"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "12 Strangers",
+        "shortDescription": "See who couldn't get into your site, and why.",
+        "longDescription": "Sends twelve visitors to a page, each in a different situation: ad blocker, browser translation, keyboard only, screen reader, slow phone, dark mode and more. Codex reads the report, repairs the causes and sends them again.",
+        "developerName": "12strangers",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://github.com/12strangers/12strangers#readme",
+        "defaultPrompt": ["Send 12 strangers to my local site and fix what turns them away."],
+        "brandColor": "#FFCC33"
+      }
+    }
+  }
+}
