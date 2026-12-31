@@ -12,6 +12,7 @@
 ```sh
 npx 12strangers https://your-site.com
 ```
+https://github.com/user-attachments/assets/93901918-f890-4fdf-83d2-ddbf983e0c1a
 
 The strangers are simulated. The Chrome or Edge on your own computer opens the page the way each of them would, which takes about half a minute and 15 to 25 page loads. A local address or a folder works as well, such as `npx 12strangers ./dist`.
 
